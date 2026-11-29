@@ -11,7 +11,7 @@ from torchvision.models.detection.retinanet import (
     RetinaNetRegressionHead,
     retinanet_resnet50_fpn_v2,
 )
-from torchvision.models.resnet import ResNet50_Weights, resnet50
+from torchvision.models.resnet import resnet50
 from torchvision.ops import sigmoid_focal_loss
 
 from modelinhos.detector import (
@@ -70,7 +70,7 @@ class RetinaNetPure(torch.nn.Module):
     ):
         super().__init__()
         backbone = resnet50(
-            weights=ResNet50_Weights.IMAGENET1K_V1,
+            weights=None,
             progress=True,
             norm_layer=torch.nn.BatchNorm2d,
         )
