@@ -165,10 +165,6 @@ R0 -- breaks in real use (fit -> predict -> checkpoint path first):
       image of another size fails at decode with a shape mismatch,
       mixed sizes fail in torch.stack. Only grayscale_image_encoder
       resizes.
-- [ ] RetinaNetPure always downloads ImageNet ResNet50 weights
-      (models/retinanet.py:71): from_scratch is not from scratch, and
-      restore / export need network. Contradicts the recipe contract
-      (detector.py:107); affects the RetinaNet and FCOS flavors.
 - [ ] The SSD matcher gives background-only images zero negatives, so
       zero loss (loss/matching.py:192) -- the field_specs effort to
       support empty images buys nothing for the mined losses.
