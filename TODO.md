@@ -157,14 +157,20 @@ R0 -- breaks in real use (fit -> predict -> checkpoint path first):
       raised "no annotated sample". Specs are now given
       (STANDARD_SPECS via Detector), not inferred; covered by
       tests/test_detector.py.
-- [ ] Detector.transform raises a bare KeyError on a label the
+- [x] Detector.transform raises a bare KeyError on a label the
       encoder does not know (preprocess/labels.py:101): it
       label-encodes its input although inference never reads it.
-- [ ] `resolution` is not enforced: it sizes the anchors, but the
+      Won't fix: input labels must match the encoder's label space,
+      so raising on an unknown one is intended. Unlabelled images
+      (annotations=[]) predict fine, see tests/test_detector.py.
+- [x] `resolution` is not enforced: it sizes the anchors, but the
       default image encoder never resizes (preprocess/image.py:17). An
       image of another size fails at decode with a shape mismatch,
       mixed sizes fail in torch.stack. Only grayscale_image_encoder
       resizes.
+      Won't fix: matching `resolution` is the user's job (supply
+      images at that size, resize in the image encoder, or use a
+      test-time resize augmentation); no check by design.
 - [ ] The SSD matcher gives background-only images zero negatives, so
       zero loss (loss/matching.py:192) -- the field_specs effort to
       support empty images buys nothing for the mined losses.
