@@ -152,21 +152,19 @@ Review findings:
 
 R0 -- breaks in real use (fit -> predict -> checkpoint path first):
 
-- [ ] Detector.transform cannot predict on unlabelled images: it
+- [x] Detector.transform cannot predict on unlabelled images: it
       routes through the training SampleDataset, whose field_specs
-      raises "no annotated sample" (data.py:39). An unseen label is a
-      bare KeyError, and predictions come back with
-      file_name="fake-file.png" (containers.py:121) -- reattach the
-      input file names.
+      raised "no annotated sample". Specs are now given
+      (STANDARD_SPECS via Detector), not inferred; covered by
+      tests/test_detector.py.
+- [ ] Detector.transform raises a bare KeyError on a label the
+      encoder does not know (preprocess/labels.py:101): it
+      label-encodes its input although inference never reads it.
 - [ ] `resolution` is not enforced: it sizes the anchors, but the
       default image encoder never resizes (preprocess/image.py:17). An
       image of another size fails at decode with a shape mismatch,
       mixed sizes fail in torch.stack. Only grayscale_image_encoder
       resizes.
-- [ ] num_workers > 0 fails under spawn/forkserver (macOS and Windows
-      always, Linux from Python 3.14): the image encoder is built from
-      lambdas and cannot be pickled; the augment closures have the same
-      shape. The trainings/ scripts default to num_workers=8.
 - [ ] RetinaNetPure always downloads ImageNet ResNet50 weights
       (models/retinanet.py:71): from_scratch is not from scratch, and
       restore / export need network. Contradicts the recipe contract
@@ -238,8 +236,11 @@ R3 -- loose ends:
       iterative_mathing, bulid_retinanet, tvison_anchors. RETINANET_F/B
       in blazenet also collide with retinanet.RETINANET -- export.py
       has to alias them.
-- [ ] Untested: both augment adapters, coco.py, and inference on
-      unlabelled data.
+- [ ] Untested: both augment adapters and coco.py.
+- [ ] Detector.transform returns file_name="fake-file.png"
+      (containers.py:121): the engines never see file names, so
+      reattach the input ones in Detector. Nothing reads them today
+      (evaluation pairs by position).
 - [x] README drift: it says test_trains.py crosses every family with
       every engine; it runs only simple_engine, the engines are
       crossed for one model in test_engine.py.
