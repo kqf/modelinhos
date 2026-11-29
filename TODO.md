@@ -157,9 +157,12 @@ R0 -- breaks in real use (fit -> predict -> checkpoint path first):
       raised "no annotated sample". Specs are now given
       (STANDARD_SPECS via Detector), not inferred; covered by
       tests/test_detector.py.
-- [ ] Detector.transform raises a bare KeyError on a label the
+- [x] Detector.transform raises a bare KeyError on a label the
       encoder does not know (preprocess/labels.py:101): it
       label-encodes its input although inference never reads it.
+      Won't fix: input labels must match the encoder's label space,
+      so raising on an unknown one is intended. Unlabelled images
+      (annotations=[]) predict fine, see tests/test_detector.py.
 - [ ] `resolution` is not enforced: it sizes the anchors, but the
       default image encoder never resizes (preprocess/image.py:17). An
       image of another size fails at decode with a shape mismatch,
