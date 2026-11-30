@@ -179,8 +179,6 @@ R0 -- breaks in real use (fit -> predict -> checkpoint path first):
       nothing breaks and it matches reference SSD, but the sample is
       wasted compute and doesn't reduce false positives on empty
       scenes.
-- [ ] The skorch engine cannot predict before fit: a pretrained zoo
-      detector raises NotInitializedError.
 
 R1 -- architectural flaws:
 

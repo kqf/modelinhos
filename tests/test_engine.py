@@ -152,3 +152,42 @@ def test_best_epoch_checkpoint_restores(
         weights=restore(path),
         engine=simple_engine(),
     )
+
+
+def test_skorch_predicts_before_fit(
+    resolution: tuple[int, int],
+    dataset: pathlib.Path,
+    tmp_path: pathlib.Path,
+):
+    data = read_samples(dataset)
+    lencoder = LabelEncoder(
+        l2i={"__background__": 0, "dot": 1},
+    ).fit(data)
+
+    # A pretrained detector used as-is: no fit, straight to inference
+    model = build_detector(
+        resolution=resolution,
+        lencoder=lencoder,
+        arch=RETINANET_F,
+        weights=warm_start(RETINANET_F.pretraining, fresh=RETINANET_F.diff),
+        engine=skorch_engine(),
+    )
+    model.save(tmp_path / "weights.pt")
+    y_pred = model.transform(data)
+    assert len(y_pred) == len(data)
+
+    # Predictions come from the given weights, not a re-initialized net
+    restored = build_detector(
+        resolution=resolution,
+        lencoder=lencoder,
+        arch=RETINANET_F,
+        weights=restore(tmp_path / "weights.pt"),
+        engine=simple_engine(),
+    )
+    for y, z in zip(y_pred, restored.transform(data), strict=True):
+        assert [a.label for a in y.annotations] == [
+            a.label for a in z.annotations
+        ]
+        for a, b in zip(y.annotations, z.annotations, strict=True):
+            assert a.bbox == pytest.approx(b.bbox, abs=1e-4)
+            assert a.score == pytest.approx(b.score, abs=1e-4)
