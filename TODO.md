@@ -171,9 +171,14 @@ R0 -- breaks in real use (fit -> predict -> checkpoint path first):
       Won't fix: matching `resolution` is the user's job (supply
       images at that size, resize in the image encoder, or use a
       test-time resize augmentation); no check by design.
-- [ ] The SSD matcher gives background-only images zero negatives, so
-      zero loss (loss/matching.py:192) -- the field_specs effort to
-      support empty images buys nothing for the mined losses.
+- [ ] Warn from the training loop when a sample has no positives once
+      the augmentations are applied, with a mining matcher (match,
+      atss_match: SSDLite, the default DetectionLoss). Negatives are
+      mined per image as negpos_ratio * num_pos (loss/matching.py:193),
+      so such a sample adds no loss and no gradient. Not a bug:
+      nothing breaks and it matches reference SSD, but the sample is
+      wasted compute and doesn't reduce false positives on empty
+      scenes.
 - [ ] The skorch engine cannot predict before fit: a pretrained zoo
       detector raises NotInitializedError.
 
