@@ -49,7 +49,16 @@ class DetectionNet(NeuralNet):
         loss = self.criterion_(y_pred, y_true.to(self.device))
         return loss["loss"] if isinstance(loss, dict) else loss
 
+    def initialize_once(self) -> "DetectionNet":
+        """initialize() unless fit already did. Lets a pretrained net
+        predict or save before (or without) fit: the module is passed
+        as an instance, so skorch keeps it -- and its weights -- as is."""
+        if not getattr(self, "initialized_", False):
+            self.initialize()
+        return self
+
     def predict_samples(self, X) -> list[Sample[TrainAnnotation]]:
+        self.initialize_once()
         samples: list[Sample[TrainAnnotation]] = []
         for preds in self.forward_iter(X, training=False):
             # forward_iter is typed for any module output; ours must be
@@ -66,6 +75,7 @@ class DetectionNet(NeuralNet):
     def predict_single(
         self, blob: torch.Tensor
     ) -> list[Sample[TrainAnnotation]]:
+        self.initialize_once()
         self.module_.eval()
         with torch.no_grad():
             preds = self.criterion_.decode(self.module_(blob.to(self.device)))
@@ -95,7 +105,7 @@ class SkorchEngine:
         return self.net.predict_single(blob)
 
     def save(self, path: Path) -> None:
-        self.net.module_.save(path)
+        self.net.initialize_once().module_.save(path)
 
 
 def skorch_engine(
