@@ -152,33 +152,30 @@ Review findings:
 
 R0 -- breaks in real use (fit -> predict -> checkpoint path first):
 
-- [x] Detector.transform cannot predict on unlabelled images: it
+- [ ] Detector.transform cannot predict on unlabelled images: it
       routes through the training SampleDataset, whose field_specs
-      raised "no annotated sample". Specs are now given
-      (STANDARD_SPECS via Detector), not inferred; covered by
-      tests/test_detector.py.
-- [x] Detector.transform raises a bare KeyError on a label the
-      encoder does not know (preprocess/labels.py:101): it
-      label-encodes its input although inference never reads it.
-      Won't fix: input labels must match the encoder's label space,
-      so raising on an unknown one is intended. Unlabelled images
-      (annotations=[]) predict fine, see tests/test_detector.py.
-- [x] `resolution` is not enforced: it sizes the anchors, but the
+      raises "no annotated sample" (data.py:39). An unseen label is a
+      bare KeyError, and predictions come back with
+      file_name="fake-file.png" (containers.py:121) -- reattach the
+      input file names.
+- [ ] `resolution` is not enforced: it sizes the anchors, but the
       default image encoder never resizes (preprocess/image.py:17). An
       image of another size fails at decode with a shape mismatch,
       mixed sizes fail in torch.stack. Only grayscale_image_encoder
       resizes.
-      Won't fix: matching `resolution` is the user's job (supply
-      images at that size, resize in the image encoder, or use a
-      test-time resize augmentation); no check by design.
-- [ ] Warn from the training loop when a sample has no positives once
-      the augmentations are applied, with a mining matcher (match,
-      atss_match: SSDLite, the default DetectionLoss). Negatives are
-      mined per image as negpos_ratio * num_pos (loss/matching.py:193),
-      so such a sample adds no loss and no gradient. Not a bug:
-      nothing breaks and it matches reference SSD, but the sample is
-      wasted compute and doesn't reduce false positives on empty
-      scenes.
+- [ ] num_workers > 0 fails under spawn/forkserver (macOS and Windows
+      always, Linux from Python 3.14): the image encoder is built from
+      lambdas and cannot be pickled; the augment closures have the same
+      shape. The trainings/ scripts default to num_workers=8.
+- [ ] RetinaNetPure always downloads ImageNet ResNet50 weights
+      (models/retinanet.py:71): from_scratch is not from scratch, and
+      restore / export need network. Contradicts the recipe contract
+      (detector.py:107); affects the RetinaNet and FCOS flavors.
+- [ ] The SSD matcher gives background-only images zero negatives, so
+      zero loss (loss/matching.py:192) -- the field_specs effort to
+      support empty images buys nothing for the mined losses.
+- [ ] The skorch engine cannot predict before fit: a pretrained zoo
+      detector raises NotInitializedError.
 
 R1 -- architectural flaws:
 
@@ -213,11 +210,9 @@ R2 -- misconfigurations:
       (the code needs >= 3.10).
 - [ ] requirements.txt: pytest-coverage is a placeholder alias for
       pytest-cov.
-- [ ] CI (tests.yml): tests only 3.12 while the tooling targets 3.10;
-      tests run against the source tree, not the installed wheel (how
-      the packages= bug slipped through); every run re-downloads
-      pretrained weights with no cache; checkout@v3 and
-      setup-python@v4 are outdated.
+- [ ] CI (tests.yml): tests run against the source tree, not the
+      installed wheel (how the packages= bug slipped through); every
+      run re-downloads pretrained weights with no cache.
 - [ ] publish.yml fires on `release: created` with no test gate.
 - [ ] Linters: pyright has no config, so locally it scans cachedir/
       (9 errors); mypy runs with ignore_missing_imports in an isolated
@@ -241,11 +236,8 @@ R3 -- loose ends:
       iterative_mathing, bulid_retinanet, tvison_anchors. RETINANET_F/B
       in blazenet also collide with retinanet.RETINANET -- export.py
       has to alias them.
-- [ ] Untested: both augment adapters and coco.py.
-- [ ] Detector.transform returns file_name="fake-file.png"
-      (containers.py:121): the engines never see file names, so
-      reattach the input ones in Detector. Nothing reads them today
-      (evaluation pairs by position).
+- [ ] Untested: both augment adapters, coco.py, and inference on
+      unlabelled data.
 - [x] README drift: it says test_trains.py crosses every family with
       every engine; it runs only simple_engine, the engines are
       crossed for one model in test_engine.py.
