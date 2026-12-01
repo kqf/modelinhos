@@ -1,7 +1,7 @@
 import json
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Generic, TypeVar
+from typing import Any, TypeVar
 
 from dacite import Config, from_dict
 from dataclasses_json import config, dataclass_json
@@ -33,7 +33,7 @@ AnnotationT = TypeVar("AnnotationT")
 
 @dataclass_json
 @dataclass
-class Sample(Generic[AnnotationT]):
+class Sample[AnnotationT]:
     file_name: Path = field(metadata=config(encoder=str))
     annotations: list[AnnotationT]
 

@@ -13,7 +13,7 @@ class Weights(Protocol):
     def __call__(self, model: M, /) -> M: ...
 
 
-def from_scratch(model: M) -> M:
+def from_scratch[M: torch.nn.Module](model: M) -> M:
     """The identity loader: keep the freshly initialized parameters."""
     return model
 
