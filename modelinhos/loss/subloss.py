@@ -1,14 +1,13 @@
 import functools
 from collections.abc import Callable
 from dataclasses import dataclass
-from typing import TypeAlias
 
 import torch
 
 from modelinhos.tasks.standard import StandardDetection
 
-CallableLoss: TypeAlias = Callable[[torch.Tensor, torch.Tensor], torch.Tensor]
-AnyLoss: TypeAlias = torch.nn.Module | CallableLoss
+type CallableLoss = Callable[[torch.Tensor, torch.Tensor], torch.Tensor]
+type AnyLoss = torch.nn.Module | CallableLoss
 
 
 @dataclass

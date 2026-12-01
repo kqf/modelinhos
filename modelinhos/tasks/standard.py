@@ -1,9 +1,8 @@
 from collections.abc import Callable
 from dataclasses import dataclass, fields, replace
-from typing import Generic, TypeVar
+from typing import Self, TypeVar
 
 import torch
-from typing_extensions import Self
 
 T = TypeVar("T")
 U = TypeVar("U")
@@ -21,7 +20,7 @@ STANDARD_SPECS: Specs = {
 
 
 @dataclass(frozen=True)
-class StandardDetection(Generic[T]):
+class StandardDetection[T]:
     """One record of the standard detection task: something that has
     boxes, scores and labels. T is the per-field payload -- torch.Tensor
     for the pipeline states below, WeightedLoss for Sublosses, and so on.
@@ -60,7 +59,7 @@ class PerBatchEncoded(StandardDetection[torch.Tensor]):
     """(B, A, .) raw per-anchor model outputs, before decoding."""
 
 
-def map_fields(
+def map_fields[U, D: "StandardDetection"](
     fn: Callable[..., U],
     *objs: StandardDetection,
     into: type[D],
