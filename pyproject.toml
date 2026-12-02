@@ -64,15 +64,12 @@ dependencies = [
     "numpy>=2",
     "torch",
     "torchvision",
-    "onnx",
     "dacite",
     "dataclasses-json",
     "mean_average_precision",
     "tqdm",
     "requests",
     "matplotlib",
-    "dadinhos",
-    "joblib",
     "torchinfo"
 ]
 readme = { file = "README.rst", content-type = "text/x-rst" }
