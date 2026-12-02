@@ -5,3 +5,9 @@ pylint
 ipdb
 pyright[nodejs]
 pandas-stubs
+
+
+# Purely for development tests
+dadinhos
+joblib
+onnx
