@@ -204,10 +204,10 @@ R1 -- architectural flaws:
 R2 -- misconfigurations:
 
 - [ ] pyproject dependencies: pandas and typing_extensions are
-      imported but undeclared (transitive only); dadinhos, joblib and
-      onnx are declared but unused by the package; mlflow is in every
-      extra but never imported by the library; no requires-python
-      (the code needs >= 3.10).
+      imported but undeclared (transitive only); -- to be fixed
+      dadinhos, joblib and onnx are declared but unused by the package;
+      mlflow is in every extra but never imported by the library;
+      no requires-python (the code needs >= 3.10).
 - [x] requirements.txt: pytest-coverage is a placeholder alias for
       pytest-cov.
 - [ ] CI (tests.yml): tests run against the source tree, not the
