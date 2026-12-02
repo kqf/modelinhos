@@ -208,7 +208,7 @@ R2 -- misconfigurations:
       onnx are declared but unused by the package; mlflow is in every
       extra but never imported by the library; no requires-python
       (the code needs >= 3.10).
-- [ ] requirements.txt: pytest-coverage is a placeholder alias for
+- [x] requirements.txt: pytest-coverage is a placeholder alias for
       pytest-cov.
 - [ ] CI (tests.yml): tests run against the source tree, not the
       installed wheel (how the packages= bug slipped through); every
