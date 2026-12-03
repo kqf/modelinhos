@@ -210,10 +210,8 @@ R2 -- misconfigurations:
       no requires-python (the code needs >= 3.10).
 - [x] requirements.txt: pytest-coverage is a placeholder alias for
       pytest-cov.
-- [ ] CI (tests.yml): tests run against the source tree, not the
-      installed wheel (how the packages= bug slipped through); every
-      run re-downloads pretrained weights with no cache.
-- [ ] publish.yml fires on `release: created` with no test gate.
+- [x] CI (tests.yml): tests run against the source tree, not the
+      installed wheel (how the packages= bug slipped through);
 - [ ] Linters: pyright has no config, so locally it scans cachedir/
       (9 errors); mypy runs with ignore_missing_imports in an isolated
       env, so torch is Any and it checks very little; ruff ignores
