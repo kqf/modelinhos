@@ -10,4 +10,5 @@ pandas-stubs
 # Purely for development tests
 dadinhos
 joblib
+mlflow
 onnx

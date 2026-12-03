@@ -59,9 +59,11 @@ build-backend = "setuptools.build_meta"
 name = "modelinhos"
 dynamic = ["version"]
 description = "Model zoo for a very small models"
+requires-python = ">=3.10"
 dependencies = [
     "opencv-python",
     "numpy>=2",
+    "pandas",
     "torch",
     "torchvision",
     "dacite",
@@ -75,9 +77,9 @@ dependencies = [
 readme = { file = "README.rst", content-type = "text/x-rst" }
 
 [project.optional-dependencies]
-skorch = ["skorch", "mlflow"]
-lightning = ["lightning", "mlflow"]
-albumentations = ["albumentations", "mlflow"]
+skorch = ["skorch"]
+lightning = ["lightning"]
+albumentations = ["albumentations"]
 all = ["modelinhos[skorch,lightning,albumentations]"]
 
 [tool.setuptools_scm]
