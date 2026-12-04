@@ -214,8 +214,8 @@ R2 -- misconfigurations:
       installed wheel (how the packages= bug slipped through);
 - [ ] Linters:
     - [x]  pyright has no config, so locally it scans cachedir/ (9 errors);
-    - [ ]  mypy runs with ignore_missing_imports in an isolated env, so torch is Any and it checks very little;
-    - [ ]  ruff ignores B008 / RUF009 but neither rule set is selected;
+    - [x]  mypy runs with ignore_missing_imports in an isolated env, so torch is Any and it checks very little;
+    - [x]  ruff ignores B008 / RUF009 but neither rule set is selected;
     - [ ]  pre-commit-hooks is pinned to a 2021 release.
 
 R3 -- loose ends:
