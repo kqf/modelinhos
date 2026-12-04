@@ -47,6 +47,12 @@ python_version = "3.12"
 strict = false
 ignore_missing_imports = true
 
+[tool.pyright]
+include = ["modelinhos", "tests"]
+exclude = ["cachedir", "data", "**/__pycache__", "**/.*"]
+pythonVersion = "3.12"
+typeCheckingMode = "standard"
+
 [tool.pytest.ini_options]
 addopts = "--cov=modelinhos --cov-report=term-missing"
 
