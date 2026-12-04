@@ -123,7 +123,8 @@ class Collate:
     pad_value: float = -1.0
     i2b: Callable = collate_labels
     unc: Callable = un_collate
-    nms: Callable = partial(nms_unbatch, iou_thresh=0.5)
+    # Shared default is fine: nobody mutates the partial
+    nms: Callable = partial(nms_unbatch, iou_thresh=0.5)  # noqa: RUF009
     to_samples: Callable = to_sample
 
     def collate(
