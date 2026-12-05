@@ -212,7 +212,7 @@ R2 -- misconfigurations:
       pytest-cov.
 - [x] CI (tests.yml): tests run against the source tree, not the
       installed wheel (how the packages= bug slipped through);
-- [ ] Linters:
+- [x] Linters:
     - [x]  pyright has no config, so locally it scans cachedir/ (9 errors);
     - [x]  mypy runs with ignore_missing_imports in an isolated env, so torch is Any and it checks very little;
     - [x]  ruff ignores B008 / RUF009 but neither rule set is selected;
