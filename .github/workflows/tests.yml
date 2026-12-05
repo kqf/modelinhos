@@ -28,8 +28,6 @@ jobs:
 
       - name: Run the tests
         run: |
-          # Don't run on current source tree
-          mv modelinhos src
           pytest tests/
 
       - name: Run pre-commit checks
