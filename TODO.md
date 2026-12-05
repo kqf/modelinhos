@@ -216,7 +216,7 @@ R2 -- misconfigurations:
     - [x]  pyright has no config, so locally it scans cachedir/ (9 errors);
     - [x]  mypy runs with ignore_missing_imports in an isolated env, so torch is Any and it checks very little;
     - [x]  ruff ignores B008 / RUF009 but neither rule set is selected;
-    - [ ]  pre-commit-hooks is pinned to a 2021 release.
+    - [x]  pre-commit-hooks is pinned to a 2021 release.
 
 R3 -- loose ends:
 
