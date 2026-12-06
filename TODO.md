@@ -152,29 +152,16 @@ Review findings:
 
 R0 -- breaks in real use (fit -> predict -> checkpoint path first):
 
-- [ ] Detector.transform cannot predict on unlabelled images: it
-      routes through the training SampleDataset, whose field_specs
-      raises "no annotated sample" (data.py:39). An unseen label is a
-      bare KeyError, and predictions come back with
-      file_name="fake-file.png" (containers.py:121) -- reattach the
-      input file names.
-- [ ] `resolution` is not enforced: it sizes the anchors, but the
-      default image encoder never resizes (preprocess/image.py:17). An
-      image of another size fails at decode with a shape mismatch,
-      mixed sizes fail in torch.stack. Only grayscale_image_encoder
-      resizes.
-- [ ] num_workers > 0 fails under spawn/forkserver (macOS and Windows
-      always, Linux from Python 3.14): the image encoder is built from
-      lambdas and cannot be pickled; the augment closures have the same
-      shape. The trainings/ scripts default to num_workers=8.
-- [ ] RetinaNetPure always downloads ImageNet ResNet50 weights
+- [ ] Detector.transform: an unseen label is a bare KeyError
+      (LabelEncoder.transform, preprocess/labels.py), and predictions
+      come back with file_name="fake-file.png" (containers.py:96) --
+      reattach the input file names. (Unlabelled images now work: the
+      static specs give empty samples their tensors.)
+- [x] RetinaNetPure always downloads ImageNet ResNet50 weights
       (models/retinanet.py:71): from_scratch is not from scratch, and
       restore / export need network. Contradicts the recipe contract
       (detector.py:107); affects the RetinaNet and FCOS flavors.
-- [ ] The SSD matcher gives background-only images zero negatives, so
-      zero loss (loss/matching.py:192) -- the field_specs effort to
-      support empty images buys nothing for the mined losses.
-- [ ] The skorch engine cannot predict before fit: a pretrained zoo
+- [x] The skorch engine cannot predict before fit: a pretrained zoo
       detector raises NotInitializedError.
 
 R1 -- architectural flaws:
