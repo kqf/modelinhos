@@ -46,10 +46,11 @@ def grayscale_image_encoder(resolution: tuple[int, int]):
     `resolution` (height, width) -- boxes are relative everywhere, so
     only pixels move and datasets of mixed image sizes (COCO) batch
     cleanly."""
-    H, W = resolution
+    # H, W = resolution ~
     return T.Compose(
         [
-            T.Lambda(lambda frame: cv2.resize(frame, (W, H))),
+            # This is an example of the resiz
+            # T.Lambda(lambda frame: cv2.resize(frame, (W, H))), ~
             T.Lambda(
                 lambda frame: cv2.cvtColor(
                     frame,
