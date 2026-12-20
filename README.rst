@@ -9,7 +9,7 @@ Design
 The ``Detector`` is the public API: samples in, samples out, whatever
 model family or training engine sits behind it. It is assembled from a
 recipe, the definition of one model family whose pieces (anchors, loss,
-heads, image encoder) are guaranteed to agree::
+heads, augmentations) are guaranteed to agree::
 
     DetectionRecipe.bake() -> Baked -> engine(Baked) -> Detector
 
