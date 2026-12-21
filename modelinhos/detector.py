@@ -1,12 +1,16 @@
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
 import torch
 from torchvision.models import WeightsEnum
 
-from modelinhos.augment import Augmentation, identity, no_augment
+from modelinhos.augment import (
+    Augmentation,
+    do_nothing_bgr,
+    no_augment,
+)
 from modelinhos.containers import Collate, to_preds
 from modelinhos.data import SampleDataset
 from modelinhos.engine import Engine
@@ -50,51 +54,56 @@ class Detector:
     def __init__(
         self,
         engine: Engine,
-        image_encoder: Callable,
         label_encoder: SampleEncoder | None = None,
-        augment: Augmentation = identity,
+        train_augment: Augmentation = do_nothing_bgr,
+        valid_augment: Augmentation = do_nothing_bgr,
         specs: Specs = STANDARD_SPECS,
     ):
         self._engine = engine
-        self.image_encoder = image_encoder
         self.label_encoder = label_encoder or DoNothingEncoder()
-        self.augment = augment
+        self.train_augment = train_augment
+        self.valid_augment = valid_augment
         self.specs = specs
 
     def fit(
-        self, samples: list[Sample], val_samples: list[Sample] | None = None
+        self, samples: list[Sample], valid_samples: list[Sample] | None = None
     ) -> "Detector":
         encoded = self.label_encoder.fit_transform(samples)
-        # Augmentation is a train-only concern: the val dataset below and
-        # transform() build their SampleDatasets without it.
+        # train_augment is a train-only concern: the validation dataset
+        # below and transform() go through valid_augment instead.
         dataset = SampleDataset(
             encoded,
-            self.image_encoder,
             self.specs,
-            augment=self.augment,
+            augment=self.train_augment,
         )
 
-        val_dataset = None
-        if val_samples is not None:
-            val_encoded = self.label_encoder.transform(val_samples)
-            val_dataset = SampleDataset(
+        valid_dataset = None
+        if valid_samples is not None:
+            val_encoded = self.label_encoder.transform(valid_samples)
+            valid_dataset = SampleDataset(
                 val_encoded,
-                self.image_encoder,
                 self.specs,
+                augment=self.valid_augment,
             )
 
-        self._engine.fit(dataset, val_dataset)
+        self._engine.fit(dataset, valid_dataset)
         return self
 
     def transform(self, samples: list[Sample]) -> list[Sample]:
         encoded = self.label_encoder.transform(samples)
-        dataset = SampleDataset(encoded, self.image_encoder, self.specs)
+        dataset = SampleDataset(
+            encoded,
+            self.specs,
+            augment=self.valid_augment,
+        )
         preds = self._engine.predict(dataset)
         return self.label_encoder.inverse_transform(preds)
 
     def transform_single(self, frame: np.ndarray) -> list[Sample]:
-        blob = self.image_encoder(frame).unsqueeze(0)
-        preds = self._engine.predict_single(blob)
+        image, _ = self.valid_augment(frame, [])
+        preds = self._engine.predict_single(
+            torch.from_numpy(image).unsqueeze(0)
+        )
         return self.label_encoder.inverse_transform(preds)
 
     def save(self, path: Path) -> None:
@@ -111,8 +120,8 @@ class Baked:
     model: DetectionModel
     loss: DetectionLoss
     collate: Collate
-    iencoder: Callable
-    augment: Augmentation
+    train_augment: Augmentation
+    valid_augment: Augmentation
 
 
 @dataclass(frozen=True)
@@ -120,8 +129,8 @@ class DetectionRecipe:
     """The internally consistent definition of how detection works for one
     model family: the anchors must be the ones the loss encodes against,
     which must match the head layout build_model produces, which must see
-    pixels the way iencoder prepares them. Everything here is fixed before
-    any data is seen; the label space (n_classes) and geometry
+    pixels the way both augmentations encode them. Everything here is
+    fixed before any data is seen; the label space (n_classes) and geometry
     (resolution) arrive at bake() time. Presets live next to their model
     definitions in modelinhos/models/."""
 
@@ -141,12 +150,13 @@ class DetectionRecipe:
     # the bound matcher, which analysis (modelinhos.infos) reuses -- the
     # recipe is the single owner of the matching configuration.
     loss: Callable[..., DetectionLoss]
-    # (resolution) -> Augmentation, applied to the training dataset only
-    # (never validation or inference). Defaults to none.
-    augment: Callable = no_augment
-    # BGR uint8 HWC ndarray -> normalized float CHW tensor. Must be a
-    # built encoder, not the rgb_normalized_image_encoder factory itself.
-    iencoder: Callable = field(default_factory=rgb_normalized_image_encoder)
+    # (resolution) -> Augmentation, whose last stage encodes the image
+    # for the model (augment.encode_image). train_augment is applied to
+    # the training dataset only, valid_augment to validation and
+    # inference, so the two must end in the same image encoder. Neither
+    # augments by default.
+    train_augment: Callable[[tuple[int, int]], Augmentation] = no_augment
+    valid_augment: Callable[[tuple[int, int]], Augmentation] = no_augment
     # State-dict prefixes where build_model departs from the pretraining
     # checkpoint's layout (new or reshaped modules): the parameters
     # warm_start is expected to leave fresh. Empty when the model
@@ -176,8 +186,8 @@ class DetectionRecipe:
             model=DetectionModel(model),
             loss=loss,
             collate=Collate(),
-            iencoder=self.iencoder,
-            augment=self.augment(resolution),
+            train_augment=self.train_augment(resolution),
+            valid_augment=self.valid_augment(resolution),
         )
 
 
@@ -215,9 +225,9 @@ def build_detector(
     )
     return Detector(
         engine=engine(baked),
-        image_encoder=baked.iencoder,
         label_encoder=lencoder,
-        augment=baked.augment,
+        train_augment=baked.train_augment,
+        valid_augment=baked.valid_augment,
     )
 
 
