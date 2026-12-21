@@ -17,6 +17,7 @@ from torchvision.models.detection.ssdlite import (
 )
 from torchvision.models.feature_extraction import create_feature_extractor
 
+from modelinhos.augment import Augmentation, encode_image
 from modelinhos.detector import (
     DetectionRecipe,
     ReferencedDetectionRecipe,
@@ -320,6 +321,11 @@ ssd_normalize = partial(
 )
 
 
+def no_ssd_augment(resolution: tuple[int, int]) -> Augmentation:
+    """Augment nothing, only encode with ssd_normalize."""
+    return encode_image(rgb_normalized_image_encoder(ssd_normalize))
+
+
 def build_retina_ssdlite(
     resolution: tuple[int, int],
     n_classes: int = 92,
@@ -336,7 +342,8 @@ SSDLARGE = DetectionRecipe(
     build_model=build_retina_ssdlite,
     anchors=retina_anchors,
     loss=build_ssd_loss,
-    iencoder=rgb_normalized_image_encoder(ssd_normalize),
+    train_augment=no_ssd_augment,
+    valid_augment=no_ssd_augment,
     pretraining=SSDLite320_MobileNet_V3_Large_Weights.COCO_V1,
     diff=("head.",),
 )
@@ -346,7 +353,8 @@ SSDLITE = DetectionRecipe(
     build_model=build_ssdlite,
     anchors=ssdlite_anchors,
     loss=build_ssd_loss,
-    iencoder=rgb_normalized_image_encoder(ssd_normalize),
+    train_augment=no_ssd_augment,
+    valid_augment=no_ssd_augment,
     pretraining=SSDLite320_MobileNet_V3_Large_Weights.COCO_V1,
     diff=("head.",),
 )
@@ -359,7 +367,8 @@ TORCHVISION_SSDLITE = ReferencedDetectionRecipe(
     build_model=build_torchvision_ssdlite,
     anchors=torchvision_ssdlite_anchors,
     loss=build_ssd_loss,
-    iencoder=rgb_normalized_image_encoder(ssd_normalize),
+    train_augment=no_ssd_augment,
+    valid_augment=no_ssd_augment,
     pretraining=SSDLite320_MobileNet_V3_Large_Weights.COCO_V1,
     reference=torchvision_reference(ssdlite320_mobilenet_v3_large),
 )
