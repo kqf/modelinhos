@@ -97,7 +97,7 @@ def matchability(
     background) stay out of the frame. y_true rides the training
     pipeline itself -- lencoder.transform -> SampleDataset -> DataLoader
     -> Collate, with a blank frame injected via read_image instead of
-    disk I/O (encoded by the recipe's own iencoder, so the image leg of
+    disk I/O (run through the recipe's valid_augment, so the image leg of
     the contract stays exercised too) -- shapes, dtypes and empty-image
     quirks are training's, not this function's. lencoder must cover the
     samples' labels: the encoded indices reach the matcher's mining
@@ -110,9 +110,9 @@ def matchability(
     loader = DataLoader(
         SampleDataset(
             lencoder.transform(samples),
-            encode_images=recipe.iencoder,
             specs=STANDARD_SPECS,
             read_image=lambda file_name: frame,
+            augment=recipe.valid_augment(resolution),
         ),
         batch_size=1,
         collate_fn=Collate().collate,
