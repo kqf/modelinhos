@@ -4,6 +4,7 @@ import numpy as np
 import pytest
 import torch
 
+from modelinhos.augment import do_nothing_bgr
 from modelinhos.containers import Collate
 from modelinhos.data import SampleDataset
 from modelinhos.sample import Sample, TrainAnnotation
@@ -24,13 +25,12 @@ def sample(n_boxes: int) -> Sample[TrainAnnotation]:
 
 @pytest.fixture
 def dataset():  # noqa: DJL002
-    def build(samples, augment=None):
+    def build(samples, augment=do_nothing_bgr):
         return SampleDataset(
             samples,
-            encode_images=lambda image: torch.from_numpy(image).float(),
             specs=STANDARD_SPECS,
             read_image=lambda file_name: np.zeros((4, 4, 3), dtype=np.uint8),
-            **({"augment": augment} if augment else {}),
+            augment=augment,
         )
 
     return build
@@ -58,8 +58,16 @@ def test_dataset_without_a_single_box_builds(dataset):
 @pytest.mark.parametrize(
     "samples, augment",
     [
-        pytest.param([sample(2), sample(0)], None, id="background-image"),
-        pytest.param([sample(2)], lambda i, a: (i, []), id="augmented-empty"),
+        pytest.param(
+            [sample(2), sample(0)],
+            do_nothing_bgr,
+            id="background-image",
+        ),
+        pytest.param(
+            [sample(2)],
+            lambda i, a: do_nothing_bgr(i, []),
+            id="augmented-empty",
+        ),
     ],
 )
 def test_annotation_free_batches_keep_the_dataset_dtypes(
