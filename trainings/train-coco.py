@@ -58,6 +58,7 @@ from skorch.callbacks import (
 )
 from torchvision.transforms import v2
 
+from modelinhos.augment import compose, encode_image
 from modelinhos.augment.torchvision import augment
 from modelinhos.coco import load_samples
 from modelinhos.detector import build_detector
@@ -141,6 +142,8 @@ def main(
         f_params="params.pt",
     )
 
+    # Shared by both pipelines: train and val must see the same pixels
+    encode = encode_image(grayscale_image_encoder(resolution))
     detector = build_detector(
         resolution,
         lencoder=lencoder,
@@ -151,16 +154,21 @@ def main(
         ),
         arch=replace(
             config["arch"],
-            iencoder=grayscale_image_encoder(resolution),
-            augment=lambda _: augment(
-                [
-                    v2.RandomPhotometricDistort(p=0.5),
-                    v2.RandomZoomOut(fill=114, side_range=(1.0, 2.0), p=0.5),
-                    v2.RandomIoUCrop(),
-                    v2.RandomHorizontalFlip(p=0.5),
-                ],
-                min_visibility=0.3,
+            train_augment=lambda _: compose(
+                augment(
+                    [
+                        v2.RandomPhotometricDistort(p=0.5),
+                        v2.RandomZoomOut(
+                            fill=114, side_range=(1.0, 2.0), p=0.5
+                        ),
+                        v2.RandomIoUCrop(),
+                        v2.RandomHorizontalFlip(p=0.5),
+                    ],
+                    min_visibility=0.3,
+                ),
+                encode,
             ),
+            valid_augment=lambda _: encode,
         ),
         engine=skorch_engine(
             max_epochs=max_epochs,
@@ -213,7 +221,7 @@ def main(
                 "seed": seed,
             }
         )
-        detector.fit(train, val_samples=val)
+        detector.fit(train, valid_samples=val)
 
     y_pred = detector.transform(val)
     final = mean_average_precision(

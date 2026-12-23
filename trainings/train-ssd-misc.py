@@ -129,7 +129,7 @@ def main(
     )
     mlflow.set_experiment("ssd-misc")
     with mlflow.start_run():
-        detector.fit(train, val_samples=val)
+        detector.fit(train, valid_samples=val)
 
     y_pred = detector.transform(val)
     final = mean_average_precision(
