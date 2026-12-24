@@ -1,6 +1,5 @@
-import pathlib
-
 import pytest
+from dadinhos.samples import Annotation, Sample
 from matplotlib import pyplot as plt
 
 from modelinhos.analysis.distributions import (
@@ -10,7 +9,6 @@ from modelinhos.analysis.distributions import (
     visualize_bboxes,
     visualize_labels,
 )
-from modelinhos.sample import Annotation, Sample
 
 
 @pytest.fixture
@@ -21,17 +19,17 @@ def dataset(
 ) -> list[Sample]:
     return [
         Sample(
-            file_name=pathlib.Path("a.png"),
+            file_name="a.png",
             annotations=[
                 Annotation(bbox=wide, label="person"),
                 Annotation(bbox=square, label="person"),
             ],
         ),
         Sample(
-            file_name=pathlib.Path("b.png"),
+            file_name="b.png",
             annotations=[Annotation(bbox=tall, label="dog")],
         ),
-        Sample(file_name=pathlib.Path("c.png"), annotations=[]),
+        Sample(file_name="c.png", annotations=[]),
     ]
 
 

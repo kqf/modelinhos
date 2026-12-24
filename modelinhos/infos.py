@@ -9,6 +9,7 @@ import numpy as np
 import pandas as pd
 import torch
 import torchinfo
+from dadinhos.samples import Annotation, Sample
 from torch.utils.data import DataLoader
 from torch.utils.flop_counter import FlopCounterMode
 
@@ -16,7 +17,6 @@ from modelinhos.containers import Collate
 from modelinhos.data import SampleDataset
 from modelinhos.detector import DetectionRecipe
 from modelinhos.preprocess.labels import SampleEncoder
-from modelinhos.sample import Annotation, Sample
 from modelinhos.tasks.standard import STANDARD_SPECS, PerBatchEncoded
 
 

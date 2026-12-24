@@ -1,6 +1,5 @@
-from pathlib import Path
-
 import pytest
+from dadinhos.samples import Annotation, Sample
 from matplotlib import pyplot as plt
 
 from modelinhos.evaluation import (
@@ -8,14 +7,13 @@ from modelinhos.evaluation import (
     per_size_metrics,
     visualize_map_size,
 )
-from modelinhos.sample import Annotation, Sample
 
 
 @pytest.fixture
 def y_true() -> list[Sample]:  # noqa: DJL002
     return [
         Sample(
-            file_name=Path("frame.jpg"),
+            file_name="frame.jpg",
             annotations=[
                 Annotation(bbox=(0.1, 0.1, 0.9, 0.9), label="person"),
                 Annotation(bbox=(0.0, 0.0, 0.1, 0.1), label="person"),
@@ -28,7 +26,7 @@ def y_true() -> list[Sample]:  # noqa: DJL002
 def y_pred() -> list[Sample]:  # noqa: DJL002
     return [
         Sample(
-            file_name=Path("frame.jpg"),
+            file_name="frame.jpg",
             annotations=[
                 Annotation(
                     bbox=(0.1, 0.1, 0.9, 0.9),
@@ -43,7 +41,7 @@ def y_pred() -> list[Sample]:  # noqa: DJL002
 def test_per_sample_metrics_counts_at_threshold():
     y_true = [
         Sample(
-            file_name=Path("frame.jpg"),
+            file_name="frame.jpg",
             annotations=[
                 Annotation(bbox=(0.1, 0.1, 0.5, 0.5), label="person"),
             ],
@@ -54,7 +52,7 @@ def test_per_sample_metrics_counts_at_threshold():
     # the last point of the PR curve instead would report a clean image.
     y_pred = [
         Sample(
-            file_name=Path("frame.jpg"),
+            file_name="frame.jpg",
             annotations=[
                 Annotation(
                     bbox=(0.6, 0.6, 0.9, 0.9),

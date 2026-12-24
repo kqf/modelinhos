@@ -3,17 +3,16 @@ augmentation into concrete data, so every fact and verdict function
 (analysis and infos alike) runs on augmented data exactly as on a real
 split -- training simulated at the sample level, no pipeline needed."""
 
-import pathlib
 import random
 from collections.abc import Callable
 
 import numpy as np
 import torch
+from dadinhos.samples import Annotation, Sample
 
 from modelinhos.augment import Augmentation
 from modelinhos.data import opencv_read
 from modelinhos.preprocess.labels import LabelEncoder
-from modelinhos.sample import Annotation, Sample
 
 
 def materialize(
@@ -21,7 +20,7 @@ def materialize(
     augment: Augmentation,
     draws: int = 1,
     seed: int = 0,
-    read_image: Callable[[pathlib.Path], np.ndarray] = opencv_read,
+    read_image: Callable[[str], np.ndarray] = opencv_read,
 ) -> list[Sample[Annotation]]:
     """Sample the augmentation into a virtual split: every draw re-rolls
     it over the whole input (draws roughly plays the number of epochs),

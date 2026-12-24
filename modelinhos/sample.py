@@ -13,6 +13,7 @@ class TrainAnnotation:
 
 def read_samples(path: Path) -> list[Sample[Annotation]]:
     # Image paths are stored relative to the annotation file.
+    # TODO: Move this to sample logic
     path = Path(path)
     samples = load_samples(path)
     for sample in samples:

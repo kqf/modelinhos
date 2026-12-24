@@ -21,10 +21,12 @@ except ImportError as e:
         "pip install modelinhos[skorch]"
     ) from e
 
+from dadinhos.samples import Sample
+
 from modelinhos.containers import Collate
 from modelinhos.detector import Baked, DetectionModel
 from modelinhos.loss.loss import DetectionLoss
-from modelinhos.sample import Sample, TrainAnnotation
+from modelinhos.sample import TrainAnnotation
 from modelinhos.tasks.standard import PerBatchEncoded
 
 

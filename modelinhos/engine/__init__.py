@@ -11,8 +11,9 @@ from pathlib import Path
 from typing import Protocol, runtime_checkable
 
 import torch
+from dadinhos.samples import Sample
 
-from modelinhos.sample import Sample, TrainAnnotation
+from modelinhos.sample import TrainAnnotation
 
 
 @runtime_checkable

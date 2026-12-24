@@ -4,6 +4,7 @@ from pathlib import Path
 
 import numpy as np
 import torch
+from dadinhos.samples import Annotation, Sample
 from torchvision.models import WeightsEnum
 
 from modelinhos.augment import (
@@ -18,7 +19,6 @@ from modelinhos.loss.loss import DetectionLoss
 from modelinhos.models.load import Weights, from_scratch
 from modelinhos.preprocess.image import rgb_normalized_image_encoder
 from modelinhos.preprocess.labels import DoNothingEncoder, SampleEncoder
-from modelinhos.sample import Annotation, Sample
 from modelinhos.tasks.standard import (
     STANDARD_SPECS,
     PerBatchEncoded,
@@ -260,7 +260,7 @@ def torchvision_reference(build_model: Callable) -> Callable:
                 predictions = model([encode(frame) for frame in batch])
                 results.extend(
                     Sample(
-                        file_name=Path("fake-file.png"),
+                        file_name="fake-file.png",
                         annotations=[
                             Annotation(
                                 bbox=tuple(
