@@ -158,6 +158,7 @@ def to_samples(annotations_path: Path, split: str) -> list[Sample]:
                         ann.bbox, image.width, image.height
                     ),
                     label=category_name[ann.category_id],
+                    score=float("nan"),
                 )
                 for ann in annotations_by_image[image.id]
             ],

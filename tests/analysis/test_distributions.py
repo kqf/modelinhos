@@ -21,13 +21,15 @@ def dataset(
         Sample(
             file_name="a.png",
             annotations=[
-                Annotation(bbox=wide, label="person"),
-                Annotation(bbox=square, label="person"),
+                Annotation(bbox=wide, label="person", score=float("nan")),
+                Annotation(bbox=square, label="person", score=float("nan")),
             ],
         ),
         Sample(
             file_name="b.png",
-            annotations=[Annotation(bbox=tall, label="dog")],
+            annotations=[
+                Annotation(bbox=tall, label="dog", score=float("nan"))
+            ],
         ),
         Sample(file_name="c.png", annotations=[]),
     ]

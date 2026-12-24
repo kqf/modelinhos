@@ -39,27 +39,35 @@ def dataset(
     return [
         Sample(
             file_name=str(file_names[0]),
-            annotations=[Annotation(bbox=big, label="person")],
+            annotations=[
+                Annotation(bbox=big, label="person", score=float("nan"))
+            ],
         ),
         Sample(
             file_name=str(file_names[1]),
             annotations=[
-                Annotation(bbox=big, label="person"),
-                Annotation(bbox=big, label="car"),
+                Annotation(bbox=big, label="person", score=float("nan")),
+                Annotation(bbox=big, label="car", score=float("nan")),
             ],
         ),
         Sample(
             file_name=str(file_names[2]),
-            annotations=[Annotation(bbox=tiny, label="person")],
+            annotations=[
+                Annotation(bbox=tiny, label="person", score=float("nan"))
+            ],
         ),
         Sample(file_name=str(file_names[3]), annotations=[]),
         Sample(
             file_name=str(tmp_path / "missing.png"),
-            annotations=[Annotation(bbox=big, label="person")],
+            annotations=[
+                Annotation(bbox=big, label="person", score=float("nan"))
+            ],
         ),
         Sample(
             file_name=str(truncated),
-            annotations=[Annotation(bbox=big, label="person")],
+            annotations=[
+                Annotation(bbox=big, label="person", score=float("nan"))
+            ],
         ),
     ]
 

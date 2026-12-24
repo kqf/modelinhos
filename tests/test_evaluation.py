@@ -15,8 +15,16 @@ def y_true() -> list[Sample]:  # noqa: DJL002
         Sample(
             file_name="frame.jpg",
             annotations=[
-                Annotation(bbox=(0.1, 0.1, 0.9, 0.9), label="person"),
-                Annotation(bbox=(0.0, 0.0, 0.1, 0.1), label="person"),
+                Annotation(
+                    bbox=(0.1, 0.1, 0.9, 0.9),
+                    label="person",
+                    score=float("nan"),
+                ),
+                Annotation(
+                    bbox=(0.0, 0.0, 0.1, 0.1),
+                    label="person",
+                    score=float("nan"),
+                ),
             ],
         )
     ]
@@ -43,7 +51,11 @@ def test_per_sample_metrics_counts_at_threshold():
         Sample(
             file_name="frame.jpg",
             annotations=[
-                Annotation(bbox=(0.1, 0.1, 0.5, 0.5), label="person"),
+                Annotation(
+                    bbox=(0.1, 0.1, 0.5, 0.5),
+                    label="person",
+                    score=float("nan"),
+                ),
             ],
         )
     ]

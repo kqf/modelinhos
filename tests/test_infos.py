@@ -66,8 +66,8 @@ def test_matchability(
         Sample(
             file_name="a.png",
             annotations=[
-                Annotation(bbox=person, label="person"),
-                Annotation(bbox=tie, label="tie"),
+                Annotation(bbox=person, label="person", score=float("nan")),
+                Annotation(bbox=tie, label="tie", score=float("nan")),
             ],
         ),
         Sample(file_name="b.png", annotations=[]),
@@ -103,7 +103,11 @@ def test_materialize(draws=2):
         Sample(
             file_name="a.png",
             annotations=[
-                Annotation(bbox=(0.1, 0.2, 0.4, 0.6), label="person"),
+                Annotation(
+                    bbox=(0.1, 0.2, 0.4, 0.6),
+                    label="person",
+                    score=float("nan"),
+                ),
             ],
         ),
         Sample(file_name="b.png", annotations=[]),
