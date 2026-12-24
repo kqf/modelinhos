@@ -1,13 +1,13 @@
 from collections.abc import Callable
 from dataclasses import dataclass, fields, replace
 from functools import partial
-from pathlib import Path
 
 import torch
 import torch.nn.utils.rnn as rnn_utils
 import torchvision
+from dadinhos.samples import Sample
 
-from modelinhos.sample import Sample, TrainAnnotation
+from modelinhos.sample import TrainAnnotation
 from modelinhos.tasks.standard import (
     PerBatch,
     PerBatchEncoded,
@@ -93,7 +93,7 @@ def to_sample(unbatched: list[PerImage]) -> list[Sample[TrainAnnotation]]:
         ]
         samples.append(
             Sample(
-                file_name=Path("fake-file.png"),
+                file_name="fake-file.png",
                 annotations=annotations,
             )
         )

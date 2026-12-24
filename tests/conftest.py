@@ -3,8 +3,7 @@ import pathlib
 import cv2
 import numpy as np
 import pytest
-
-from modelinhos.sample import Annotation, Sample, save_samples
+from dadinhos.samples import Annotation, Sample, save_samples
 
 
 @pytest.fixture
@@ -36,9 +35,11 @@ def data(
         label="dot",
         score=1.0,
     )
-    return [Sample(file_name=file_name, annotations=[annotation])] * 32
+    return [Sample(file_name=str(file_name), annotations=[annotation])] * 32
 
 
 @pytest.fixture
 def dataset(data, tmp_path: pathlib.Path) -> pathlib.Path:  # noqa: DJL002
-    return save_samples(data, tmp_path / "data" / "annotations.json")
+    path = tmp_path / "data" / "annotations.json"
+    save_samples(path, data)
+    return path

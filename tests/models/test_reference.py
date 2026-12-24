@@ -1,8 +1,7 @@
-from pathlib import Path
-
 import cv2
 import numpy as np
 import pytest
+from dadinhos.samples import Annotation, Sample
 
 from modelinhos.detector import build_detector
 from modelinhos.engine.simple import simple_engine
@@ -12,7 +11,6 @@ from modelinhos.models.retinanet import TORCHVISION_RETINANET
 from modelinhos.models.ssdlite import TORCHVISION_SSDLITE
 from modelinhos.plot import plot
 from modelinhos.preprocess.labels import default_encoder
-from modelinhos.sample import Annotation, Sample
 
 
 def pad(image: np.ndarray, target_h: int, target_w: int) -> np.ndarray:
@@ -81,7 +79,7 @@ def assert_same_sample(preds, expect):
             (320, 320),
             TORCHVISION_SSDLITE,
             Sample(
-                file_name=Path("fake-file.png"),
+                file_name="fake-file.png",
                 annotations=[
                     Annotation(
                         bbox=(
@@ -96,7 +94,7 @@ def assert_same_sample(preds, expect):
                 ],
             ),
             Sample(
-                file_name=Path("fake-file.png"),
+                file_name="fake-file.png",
                 annotations=[
                     Annotation(
                         bbox=(
@@ -120,7 +118,7 @@ def assert_same_sample(preds, expect):
             ),
             TORCHVISION_RETINANET,
             Sample(
-                file_name=Path("fake-file.png"),
+                file_name="fake-file.png",
                 annotations=[
                     Annotation(
                         bbox=(
@@ -145,7 +143,7 @@ def assert_same_sample(preds, expect):
                 ],
             ),
             Sample(
-                file_name=Path("fake-file.png"),
+                file_name="fake-file.png",
                 annotations=[
                     Annotation(
                         bbox=(
@@ -178,7 +176,7 @@ def assert_same_sample(preds, expect):
             ),
             TORCHVISION_FCOS,
             Sample(
-                file_name=Path("fake-file.png"),
+                file_name="fake-file.png",
                 annotations=[
                     Annotation(
                         bbox=(
@@ -213,7 +211,7 @@ def assert_same_sample(preds, expect):
                 ],
             ),
             Sample(
-                file_name=Path("fake-file.png"),
+                file_name="fake-file.png",
                 annotations=[
                     Annotation(
                         bbox=(

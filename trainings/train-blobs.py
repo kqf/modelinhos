@@ -2,6 +2,7 @@ from pathlib import Path
 
 import cv2
 from dadinhos.generate import make_detection_task
+from dadinhos.samples import Sample
 from joblib import Memory
 
 from modelinhos.detector import build_detector
@@ -15,7 +16,7 @@ from modelinhos.models.load import warm_start
 from modelinhos.models.ssdlite import SSDLITE
 from modelinhos.plot import plot
 from modelinhos.preprocess.labels import LabelEncoder
-from modelinhos.sample import Sample, read_samples
+from modelinhos.sample import read_samples
 
 memory = Memory(location=".cache", verbose=0)
 

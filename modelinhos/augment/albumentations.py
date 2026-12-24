@@ -47,10 +47,9 @@ def augment(
         annotations: list[TrainAnnotation],
     ) -> tuple[np.ndarray, list[TrainAnnotation]]:
         result = pipeline(
-            # albumentations validates its bbox range strictly; ingest
-            # (sample.read_samples) already clamps the float noise that
-            # would trip it, so boxes go in as they are and a box still
-            # outside [0, 1] here is a genuine bug worth the raise.
+            # albumentations validates its bbox range strictly and raises
+            # on a box outside [0, 1]; providing clean relative boxes is
+            # the responsibility of whoever wrote the annotations.
             image=image,
             bboxes=[a.bboxes for a in annotations],
             labels=[a.labels for a in annotations],

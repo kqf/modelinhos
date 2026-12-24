@@ -5,16 +5,11 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import requests  # type: ignore
+from dadinhos.samples import Annotation, RelativeXYXY, Sample, save_samples
 from dataclasses_json import Undefined, dataclass_json
 from tqdm import tqdm
 
-from modelinhos.sample import (
-    Annotation,
-    RelativeXYXY,
-    Sample,
-    read_samples,
-    save_samples,
-)
+from modelinhos.sample import read_samples
 
 logger = logging.getLogger(__name__)
 
@@ -156,13 +151,14 @@ def to_samples(annotations_path: Path, split: str) -> list[Sample]:
 
     return [
         Sample(
-            file_name=Path(f"images/{split}/{image.file_name}"),
+            file_name=f"images/{split}/{image.file_name}",
             annotations=[
                 Annotation(
                     bbox=_bbox_xywh_to_xyxy(
                         ann.bbox, image.width, image.height
                     ),
                     label=category_name[ann.category_id],
+                    score=float("nan"),
                 )
                 for ann in annotations_by_image[image.id]
             ],
@@ -174,7 +170,7 @@ def to_samples(annotations_path: Path, split: str) -> list[Sample]:
 def download(output: Path, split: str = "val2017") -> Path:
     annotations = download_split(output.parent, split)
     samples = to_samples(annotations, split)
-    save_samples(samples, output)
+    save_samples(output, samples)
     return output
 
 

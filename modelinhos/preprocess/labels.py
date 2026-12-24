@@ -2,7 +2,9 @@ import logging
 from dataclasses import dataclass, field
 from typing import Protocol, runtime_checkable
 
-from modelinhos.sample import Annotation, Sample, TrainAnnotation
+from dadinhos.samples import Annotation, Sample
+
+from modelinhos.sample import TrainAnnotation
 
 # module logger
 logger = logging.getLogger(__name__)

@@ -9,9 +9,8 @@ from collections import Counter
 
 import numpy as np
 import pandas as pd
+from dadinhos.samples import Annotation, Sample
 from matplotlib import pyplot as plt
-
-from modelinhos.sample import Annotation, Sample
 
 
 def bboxes(samples: list[Sample[Annotation]]) -> pd.DataFrame:

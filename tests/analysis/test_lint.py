@@ -3,6 +3,7 @@ import pathlib
 import cv2
 import numpy as np
 import pytest
+from dadinhos.samples import Annotation, Sample
 
 from modelinhos.analysis.lint import (
     contains_annotations,
@@ -11,7 +12,6 @@ from modelinhos.analysis.lint import (
     rename,
 )
 from modelinhos.preprocess.labels import LabelEncoder
-from modelinhos.sample import Annotation, Sample
 
 
 @pytest.fixture
@@ -38,28 +38,36 @@ def dataset(
     tiny = (0.5, 0.5, 0.5 + 4 / w, 0.5 + 4 / h)
     return [
         Sample(
-            file_name=file_names[0],
-            annotations=[Annotation(bbox=big, label="person")],
-        ),
-        Sample(
-            file_name=file_names[1],
+            file_name=str(file_names[0]),
             annotations=[
-                Annotation(bbox=big, label="person"),
-                Annotation(bbox=big, label="car"),
+                Annotation(bbox=big, label="person", score=float("nan"))
             ],
         ),
         Sample(
-            file_name=file_names[2],
-            annotations=[Annotation(bbox=tiny, label="person")],
-        ),
-        Sample(file_name=file_names[3], annotations=[]),
-        Sample(
-            file_name=tmp_path / "missing.png",
-            annotations=[Annotation(bbox=big, label="person")],
+            file_name=str(file_names[1]),
+            annotations=[
+                Annotation(bbox=big, label="person", score=float("nan")),
+                Annotation(bbox=big, label="car", score=float("nan")),
+            ],
         ),
         Sample(
-            file_name=truncated,
-            annotations=[Annotation(bbox=big, label="person")],
+            file_name=str(file_names[2]),
+            annotations=[
+                Annotation(bbox=tiny, label="person", score=float("nan"))
+            ],
+        ),
+        Sample(file_name=str(file_names[3]), annotations=[]),
+        Sample(
+            file_name=str(tmp_path / "missing.png"),
+            annotations=[
+                Annotation(bbox=big, label="person", score=float("nan"))
+            ],
+        ),
+        Sample(
+            file_name=str(truncated),
+            annotations=[
+                Annotation(bbox=big, label="person", score=float("nan"))
+            ],
         ),
     ]
 

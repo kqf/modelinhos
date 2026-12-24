@@ -2,7 +2,7 @@
 single collapsed "object" class (people, cars, buses, ...). All images
 are 480p, trained and deployed at 480x640 -- no resizing anywhere.
 Annotations must be in relative coordinates ([0, 1] fractions of the
-image size) -- read_samples rejects pixel-space boxes.
+image size) -- this is not checked when the file is read.
 
 Everything is stock building blocks wired together: skorch engine,
 EpochScoring computes validation mAP each epoch, Checkpoint keeps the
@@ -29,6 +29,7 @@ from functools import partial
 from pathlib import Path
 
 import mlflow
+from dadinhos.samples import Annotation, Sample
 from skorch.callbacks import Checkpoint, EpochScoring, MlflowLogger
 
 from modelinhos.detector import build_detector
@@ -38,7 +39,7 @@ from modelinhos.models.anchors import anchors
 from modelinhos.models.load import warm_start
 from modelinhos.models.ssdlite import SSDLITE
 from modelinhos.preprocess.labels import LabelEncoder
-from modelinhos.sample import Annotation, Sample, read_samples
+from modelinhos.sample import read_samples
 
 
 def main(

@@ -3,9 +3,9 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 import cv2
+from dadinhos.samples import Annotation, Sample
 
 from modelinhos.preprocess.labels import SampleEncoder
-from modelinhos.sample import Annotation, Sample
 
 
 @dataclass

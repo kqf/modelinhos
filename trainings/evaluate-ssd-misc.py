@@ -4,6 +4,7 @@ from pathlib import Path
 
 import cv2
 import joblib
+from dadinhos.samples import Sample
 
 from modelinhos.coco import load_samples
 from modelinhos.evaluation import (
@@ -17,7 +18,6 @@ from modelinhos.evaluation import (
 from modelinhos.models.ssdlite import TORCHVISION_SSDLITE
 from modelinhos.plot import plot
 from modelinhos.preprocess.labels import SampleEncoder, default_encoder
-from modelinhos.sample import Sample
 
 memory = joblib.Memory("./cachedir", verbose=0)
 

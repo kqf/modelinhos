@@ -1,9 +1,10 @@
+from dadinhos.samples import Sample
+
 from modelinhos.detector import build_detector
 from modelinhos.engine.simple import simple_engine
 from modelinhos.models.blazenet import RETINANET_F
 from modelinhos.models.load import from_scratch
 from modelinhos.preprocess.labels import LabelEncoder
-from modelinhos.sample import Sample
 
 
 def test_transform_predicts_on_unlabelled_images(

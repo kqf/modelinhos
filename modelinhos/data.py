@@ -1,18 +1,18 @@
-import pathlib
 from collections.abc import Callable
 
 import cv2
 import numpy as np
 import torch
+from dadinhos.samples import Sample
 
 from modelinhos.augment import Augmentation, do_nothing_bgr
 from modelinhos.containers import anno2tensors
-from modelinhos.sample import Sample, TrainAnnotation
+from modelinhos.sample import TrainAnnotation
 from modelinhos.tasks.standard import PerImage, Specs
 
 
-def opencv_read(file_name: pathlib.Path) -> np.ndarray:
-    image = cv2.imread(str(file_name))
+def opencv_read(file_name: str) -> np.ndarray:
+    image = cv2.imread(file_name)
     if image is None:
         raise OSError(f"File not found {file_name=}")
     return image
@@ -23,7 +23,7 @@ class SampleDataset(torch.utils.data.Dataset):
         self,
         samples: list[Sample[TrainAnnotation]],
         specs: Specs,
-        read_image: Callable[[pathlib.Path], np.ndarray] = opencv_read,
+        read_image: Callable[[str], np.ndarray] = opencv_read,
         augment: Augmentation = do_nothing_bgr,
     ):
         self.samples = samples

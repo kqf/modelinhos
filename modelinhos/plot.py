@@ -4,8 +4,7 @@ from typing import Literal
 
 import cv2
 import numpy as np
-
-from modelinhos.sample import Sample
+from dadinhos.samples import Sample
 
 AbsoluteXYXY = tuple[float, float, float, float]
 LPLOT = Callable[

@@ -8,6 +8,7 @@ import cv2
 import numpy as np
 import torch
 import torch.nn.functional as F
+from dadinhos.samples import Annotation, Sample
 from torch import nn
 from torchvision.models._api import Weights, WeightsEnum
 from torchvision.ops import box_iou
@@ -29,7 +30,6 @@ from modelinhos.preprocess.image import (
     normalize,
     rgb_normalized_image_encoder,
 )
-from modelinhos.sample import Annotation, Sample
 
 
 class BlazeBlock(nn.Module):
@@ -770,7 +770,7 @@ def blaze_reference(
         )
         results.append(
             Sample(
-                file_name=Path("fake-file.png"),
+                file_name="fake-file.png",
                 annotations=[
                     Annotation(
                         bbox=(

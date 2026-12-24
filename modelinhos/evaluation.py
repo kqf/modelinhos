@@ -6,11 +6,10 @@ from typing import cast
 
 import numpy as np
 import pandas as pd
+from dadinhos.samples import Sample
 from matplotlib import pyplot as plt
 from mean_average_precision import MetricBuilder
 from tqdm import tqdm
-
-from modelinhos.sample import Sample
 
 # The backend concatenates empty match tables on every add(), which
 # pandas has deprecated -- one FutureWarning per call floods the

@@ -1,7 +1,6 @@
-import pathlib
-
 import numpy as np
 import pytest
+from dadinhos.samples import Annotation, Sample
 
 from modelinhos.augment.infos import materialize
 from modelinhos.infos import anchor_advice, matchability, summarize
@@ -14,7 +13,7 @@ from modelinhos.models.blazenet import (
 from modelinhos.models.retinanet import RETINANET, TORCHVISION_RETINANET
 from modelinhos.models.ssdlite import SSDLARGE, SSDLITE, TORCHVISION_SSDLITE
 from modelinhos.preprocess.labels import LabelEncoder
-from modelinhos.sample import Annotation, Sample, TrainAnnotation
+from modelinhos.sample import TrainAnnotation
 
 
 @pytest.mark.parametrize(
@@ -65,13 +64,13 @@ def test_matchability(
 ):
     samples = [
         Sample(
-            file_name=pathlib.Path("a.png"),
+            file_name="a.png",
             annotations=[
-                Annotation(bbox=person, label="person"),
-                Annotation(bbox=tie, label="tie"),
+                Annotation(bbox=person, label="person", score=float("nan")),
+                Annotation(bbox=tie, label="tie", score=float("nan")),
             ],
         ),
-        Sample(file_name=pathlib.Path("b.png"), annotations=[]),
+        Sample(file_name="b.png", annotations=[]),
     ]
 
     matched = matchability(
@@ -102,12 +101,16 @@ def test_matchability(
 def test_materialize(draws=2):
     samples = [
         Sample(
-            file_name=pathlib.Path("a.png"),
+            file_name="a.png",
             annotations=[
-                Annotation(bbox=(0.1, 0.2, 0.4, 0.6), label="person"),
+                Annotation(
+                    bbox=(0.1, 0.2, 0.4, 0.6),
+                    label="person",
+                    score=float("nan"),
+                ),
             ],
         ),
-        Sample(file_name=pathlib.Path("b.png"), annotations=[]),
+        Sample(file_name="b.png", annotations=[]),
     ]
 
     def flip(image, annotations):
