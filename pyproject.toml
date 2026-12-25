@@ -67,7 +67,7 @@ dynamic = ["version"]
 description = "Model zoo for a very small models"
 requires-python = ">=3.10"
 dependencies = [
-    "dadinhos>=0.1.0",
+    "dadinhos>=0.1.1",
     "opencv-python",
     "numpy>=2",
     "pandas",

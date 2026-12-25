@@ -4,6 +4,7 @@ from collections.abc import Callable
 import matplotlib
 import pytest
 import torch
+from dadinhos.samples import load_samples
 from lightning.pytorch.callbacks import ModelCheckpoint
 from skorch.callbacks import Checkpoint
 
@@ -15,7 +16,6 @@ from modelinhos.evaluation import mean_average_precision
 from modelinhos.models.blazenet import RETINANET_F
 from modelinhos.models.load import restore, warm_start
 from modelinhos.preprocess.labels import LabelEncoder
-from modelinhos.sample import read_samples
 
 
 @pytest.mark.parametrize(
@@ -34,7 +34,7 @@ def test_engine(
 ):
 
     matplotlib.use("Agg")
-    data = read_samples(dataset)
+    data = load_samples(dataset)
 
     lencoder = LabelEncoder(
         l2i={"__background__": 0, "dot": 1},
@@ -129,7 +129,7 @@ def test_best_epoch_checkpoint_restores(
     dataset: pathlib.Path,
     tmp_path: pathlib.Path,
 ):
-    data = read_samples(dataset)
+    data = load_samples(dataset)
     lencoder = LabelEncoder(
         l2i={"__background__": 0, "dot": 1},
     ).fit(data)
@@ -159,7 +159,7 @@ def test_skorch_predicts_before_fit(
     dataset: pathlib.Path,
     tmp_path: pathlib.Path,
 ):
-    data = read_samples(dataset)
+    data = load_samples(dataset)
     lencoder = LabelEncoder(
         l2i={"__background__": 0, "dot": 1},
     ).fit(data)
