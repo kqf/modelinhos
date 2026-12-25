@@ -2,7 +2,7 @@ from pathlib import Path
 
 import cv2
 from dadinhos.generate import make_detection_task
-from dadinhos.samples import Sample
+from dadinhos.samples import Sample, load_samples
 from joblib import Memory
 
 from modelinhos.detector import build_detector
@@ -16,7 +16,6 @@ from modelinhos.models.load import warm_start
 from modelinhos.models.ssdlite import SSDLITE
 from modelinhos.plot import plot
 from modelinhos.preprocess.labels import LabelEncoder
-from modelinhos.sample import read_samples
 
 memory = Memory(location=".cache", verbose=0)
 
@@ -50,7 +49,7 @@ def main(
             n_classes=3,
         )
 
-    train = read_samples(path)
+    train = load_samples(path)
     y_pred, le = infer(resolution, train)
 
     for i, (true, pred) in enumerate(zip(train, y_pred)):

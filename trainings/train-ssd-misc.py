@@ -29,7 +29,7 @@ from functools import partial
 from pathlib import Path
 
 import mlflow
-from dadinhos.samples import Annotation, Sample
+from dadinhos.samples import Annotation, Sample, load_samples
 from skorch.callbacks import Checkpoint, EpochScoring, MlflowLogger
 
 from modelinhos.detector import build_detector
@@ -39,7 +39,6 @@ from modelinhos.models.anchors import anchors
 from modelinhos.models.load import warm_start
 from modelinhos.models.ssdlite import SSDLITE
 from modelinhos.preprocess.labels import LabelEncoder
-from modelinhos.sample import read_samples
 
 
 def main(
@@ -63,7 +62,7 @@ def main(
                 for ann in sample.annotations
             ],
         )
-        for sample in read_samples(path)
+        for sample in load_samples(path)
     ]
 
     # NB: if the images are consecutive frames of the same flight, a
