@@ -5,11 +5,15 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import requests  # type: ignore
-from dadinhos.samples import Annotation, RelativeXYXY, Sample, save_samples
+from dadinhos.samples import (
+    Annotation,
+    RelativeXYXY,
+    Sample,
+    load_samples as load,
+    save_samples,
+)
 from dataclasses_json import Undefined, dataclass_json
 from tqdm import tqdm
-
-from modelinhos.sample import read_samples
 
 logger = logging.getLogger(__name__)
 
@@ -177,4 +181,4 @@ def download(output: Path, split: str = "val2017") -> Path:
 def load_samples(annotations: Path, split: str = "val2017") -> list[Sample]:
     if not annotations.exists():
         download(annotations, split)
-    return read_samples(annotations)
+    return load(annotations)

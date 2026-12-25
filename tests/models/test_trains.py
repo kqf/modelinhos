@@ -2,6 +2,7 @@ import pathlib
 
 import matplotlib
 import pytest
+from dadinhos.samples import load_samples
 
 from modelinhos.detector import DetectionRecipe, build_detector
 from modelinhos.engine.simple import simple_engine
@@ -16,7 +17,6 @@ from modelinhos.models.load import warm_start
 from modelinhos.models.retinanet import RETINANET, TORCHVISION_RETINANET
 from modelinhos.models.ssdlite import SSDLITE, TORCHVISION_SSDLITE
 from modelinhos.preprocess.labels import LabelEncoder
-from modelinhos.sample import read_samples
 
 
 @pytest.mark.parametrize(
@@ -76,7 +76,7 @@ def test_pipeline(
     dataset: pathlib.Path,
 ):
     matplotlib.use("Agg")
-    data = read_samples(dataset)
+    data = load_samples(dataset)
 
     lencoder = LabelEncoder(
         l2i={"__background__": 0, "dot": 1},
