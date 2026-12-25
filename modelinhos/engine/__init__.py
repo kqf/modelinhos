@@ -13,7 +13,7 @@ from typing import Protocol, runtime_checkable
 import torch
 from dadinhos.samples import Sample
 
-from modelinhos.sample import TrainAnnotation
+from modelinhos.tasks.standard import TrainAnnotation
 
 
 @runtime_checkable

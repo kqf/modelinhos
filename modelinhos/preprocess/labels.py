@@ -4,7 +4,7 @@ from typing import Protocol, runtime_checkable
 
 from dadinhos.samples import Annotation, Sample
 
-from modelinhos.sample import TrainAnnotation
+from modelinhos.tasks.standard import TrainAnnotation
 
 # module logger
 logger = logging.getLogger(__name__)

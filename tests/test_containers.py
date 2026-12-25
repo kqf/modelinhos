@@ -6,8 +6,7 @@ from dadinhos.samples import Sample
 from modelinhos.augment import do_nothing_bgr
 from modelinhos.containers import Collate
 from modelinhos.data import SampleDataset
-from modelinhos.sample import TrainAnnotation
-from modelinhos.tasks.standard import STANDARD_SPECS
+from modelinhos.tasks.standard import STANDARD_SPECS, TrainAnnotation
 
 
 def sample(n_boxes: int) -> Sample[TrainAnnotation]:

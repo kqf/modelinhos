@@ -26,8 +26,7 @@ from dadinhos.samples import Sample
 from modelinhos.containers import Collate
 from modelinhos.detector import Baked, DetectionModel
 from modelinhos.loss.loss import DetectionLoss
-from modelinhos.sample import TrainAnnotation
-from modelinhos.tasks.standard import PerBatchEncoded
+from modelinhos.tasks.standard import PerBatchEncoded, TrainAnnotation
 
 
 class DetectionNet(NeuralNet):

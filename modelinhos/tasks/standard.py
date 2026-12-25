@@ -3,6 +3,7 @@ from dataclasses import dataclass, fields, replace
 from typing import Self, TypeVar
 
 import torch
+from dadinhos.samples import RelativeXYXY
 
 T = TypeVar("T")
 U = TypeVar("U")
@@ -74,3 +75,10 @@ def map_fields[U, D: "StandardDetection"](
             for f in fields(into)
         }
     )
+
+
+@dataclass(frozen=True)
+class TrainAnnotation:
+    bboxes: RelativeXYXY
+    labels: tuple[int, ...]
+    scores: tuple[float, ...]
