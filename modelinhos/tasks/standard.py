@@ -21,6 +21,13 @@ STANDARD_SPECS: Specs = {
 
 
 @dataclass(frozen=True)
+class TrainAnnotation:
+    bboxes: RelativeXYXY
+    labels: tuple[int, ...]
+    scores: tuple[float, ...]
+
+
+@dataclass(frozen=True)
 class StandardDetection[T]:
     """One record of the standard detection task: something that has
     boxes, scores and labels. T is the per-field payload -- torch.Tensor
@@ -75,10 +82,3 @@ def map_fields[U, D: "StandardDetection"](
             for f in fields(into)
         }
     )
-
-
-@dataclass(frozen=True)
-class TrainAnnotation:
-    bboxes: RelativeXYXY
-    labels: tuple[int, ...]
-    scores: tuple[float, ...]
