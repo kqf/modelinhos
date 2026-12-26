@@ -3,10 +3,15 @@ import pytest
 import torch
 from dadinhos.samples import Sample
 
-from modelinhos.augment.default import do_nothing_bgr
 from modelinhos.containers import Collate
 from modelinhos.data import SampleDataset
 from modelinhos.tasks.standard import STANDARD_SPECS, TrainAnnotation
+
+
+def do_nothing(
+    image: np.ndarray, annotations: list[TrainAnnotation]
+) -> tuple[np.ndarray, list[TrainAnnotation]]:
+    return image, annotations
 
 
 def sample(n_boxes: int) -> Sample[TrainAnnotation]:
@@ -23,7 +28,7 @@ def sample(n_boxes: int) -> Sample[TrainAnnotation]:
 
 @pytest.fixture
 def dataset():  # noqa: DJL002
-    def build(samples, augment=do_nothing_bgr):
+    def build(samples, augment=do_nothing):
         return SampleDataset(
             samples,
             specs=STANDARD_SPECS,
@@ -58,12 +63,12 @@ def test_dataset_without_a_single_box_builds(dataset):
     [
         pytest.param(
             [sample(2), sample(0)],
-            do_nothing_bgr,
+            do_nothing,
             id="background-image",
         ),
         pytest.param(
             [sample(2)],
-            lambda i, a: do_nothing_bgr(i, []),
+            lambda i, a: do_nothing(i, []),
             id="augmented-empty",
         ),
     ],
