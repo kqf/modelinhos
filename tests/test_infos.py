@@ -13,7 +13,7 @@ from modelinhos.models.blazenet import (
 from modelinhos.models.retinanet import RETINANET, TORCHVISION_RETINANET
 from modelinhos.models.ssdlite import SSDLARGE, SSDLITE, TORCHVISION_SSDLITE
 from modelinhos.preprocess.labels import LabelEncoder
-from modelinhos.sample import TrainAnnotation
+from modelinhos.tasks.standard import TrainAnnotation
 
 
 @pytest.mark.parametrize(

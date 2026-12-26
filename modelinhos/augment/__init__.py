@@ -19,7 +19,7 @@ import numpy as np
 import torch
 
 from modelinhos.preprocess.image import rgb_normalized_image_encoder
-from modelinhos.sample import TrainAnnotation
+from modelinhos.tasks.standard import TrainAnnotation
 
 
 class Augmentation(Protocol):

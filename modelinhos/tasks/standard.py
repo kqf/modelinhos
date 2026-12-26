@@ -3,6 +3,7 @@ from dataclasses import dataclass, fields, replace
 from typing import Self, TypeVar
 
 import torch
+from dadinhos.samples import RelativeXYXY
 
 T = TypeVar("T")
 U = TypeVar("U")
@@ -17,6 +18,13 @@ STANDARD_SPECS: Specs = {
     "labels": (torch.int64, 1),
     "scores": (torch.float32, 1),
 }
+
+
+@dataclass(frozen=True)
+class TrainAnnotation:
+    bboxes: RelativeXYXY
+    labels: tuple[int, ...]
+    scores: tuple[float, ...]
 
 
 @dataclass(frozen=True)

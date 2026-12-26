@@ -7,8 +7,7 @@ from dadinhos.samples import Sample
 
 from modelinhos.augment import Augmentation, do_nothing_bgr
 from modelinhos.containers import anno2tensors
-from modelinhos.sample import TrainAnnotation
-from modelinhos.tasks.standard import PerImage, Specs
+from modelinhos.tasks.standard import PerImage, Specs, TrainAnnotation
 
 
 def opencv_read(file_name: str) -> np.ndarray:

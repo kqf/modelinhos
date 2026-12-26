@@ -19,7 +19,7 @@ except ImportError as e:
     ) from e
 
 from modelinhos.augment import Augmentation
-from modelinhos.sample import TrainAnnotation
+from modelinhos.tasks.standard import TrainAnnotation
 
 
 def augment(

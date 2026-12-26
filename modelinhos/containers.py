@@ -7,12 +7,12 @@ import torch.nn.utils.rnn as rnn_utils
 import torchvision
 from dadinhos.samples import Sample
 
-from modelinhos.sample import TrainAnnotation
 from modelinhos.tasks.standard import (
     PerBatch,
     PerBatchEncoded,
     PerImage,
     Specs,
+    TrainAnnotation,
     map_fields,
 )
 

@@ -16,7 +16,7 @@ except ImportError as e:
 import numpy as np
 
 from modelinhos.augment import Augmentation
-from modelinhos.sample import TrainAnnotation
+from modelinhos.tasks.standard import TrainAnnotation
 
 
 def augment(
