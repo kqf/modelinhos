@@ -14,7 +14,7 @@ from torchvision.models._api import Weights, WeightsEnum
 from torchvision.ops import box_iou
 from torchvision.transforms._presets import ObjectDetection
 
-from modelinhos.augment import Augmentation, encode_image
+from modelinhos.augment.default import Augmentation, encode_image
 from modelinhos.detector import DetectionRecipe, ReferencedDetectionRecipe
 from modelinhos.loss.loss import DetectionLoss
 from modelinhos.loss.matching import match_all_negatives

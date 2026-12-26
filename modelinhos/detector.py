@@ -7,10 +7,9 @@ import torch
 from dadinhos.samples import Annotation, Sample
 from torchvision.models import WeightsEnum
 
-from modelinhos.augment import (
+from modelinhos.augment.default import (
     Augmentation,
-    do_nothing_bgr,
-    no_augment,
+    encode_image,
 )
 from modelinhos.containers import Collate, to_preds
 from modelinhos.data import SampleDataset
@@ -44,6 +43,13 @@ class DetectionModel(torch.nn.Module):
         torch.save(self.model.state_dict(), path)
 
 
+do_nothing_rgb = encode_image(rgb_normalized_image_encoder())
+
+
+def no_augment(resolution: tuple[int, int]) -> Augmentation:
+    return do_nothing_rgb
+
+
 class Detector:
     """The stable public API: samples in, samples out, regardless of
     which model family or training engine sits behind it. Converts
@@ -55,8 +61,8 @@ class Detector:
         self,
         engine: Engine,
         label_encoder: SampleEncoder | None = None,
-        train_augment: Augmentation = do_nothing_bgr,
-        valid_augment: Augmentation = do_nothing_bgr,
+        train_augment: Augmentation = do_nothing_rgb,
+        valid_augment: Augmentation = do_nothing_rgb,
         specs: Specs = STANDARD_SPECS,
     ):
         self._engine = engine

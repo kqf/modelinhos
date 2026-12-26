@@ -17,7 +17,7 @@ from torchvision.models.detection.ssdlite import (
 )
 from torchvision.models.feature_extraction import create_feature_extractor
 
-from modelinhos.augment import Augmentation, encode_image
+from modelinhos.augment.default import Augmentation, encode_image
 from modelinhos.detector import (
     DetectionRecipe,
     ReferencedDetectionRecipe,

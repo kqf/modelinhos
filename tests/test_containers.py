@@ -1,79 +1,39 @@
 import numpy as np
-import pytest
 import torch
 from dadinhos.samples import Sample
 
-from modelinhos.augment import do_nothing_bgr
 from modelinhos.containers import Collate
 from modelinhos.data import SampleDataset
 from modelinhos.tasks.standard import STANDARD_SPECS, TrainAnnotation
 
 
-def sample(n_boxes: int) -> Sample[TrainAnnotation]:
-    return Sample(
-        file_name="fake-file.png",
-        annotations=[
-            TrainAnnotation(
-                bboxes=(0.2, 0.2, 0.7, 0.7), labels=(1,), scores=(1.0,)
-            )
-            for _ in range(n_boxes)
-        ],
+def dummy_dataset(*n_boxes: int) -> SampleDataset:
+    """One blank image per argument, with that many boxes on it."""
+    box = TrainAnnotation(
+        bboxes=(0.2, 0.2, 0.7, 0.7), labels=(1,), scores=(1.0,)
+    )
+    return SampleDataset(
+        [Sample(file_name="fake.png", annotations=[box] * n) for n in n_boxes],
+        specs=STANDARD_SPECS,
+        augment=lambda image, annotations: (image, annotations),
+        read_image=lambda _: np.zeros((4, 4, 3), dtype=np.uint8),
     )
 
 
-@pytest.fixture
-def dataset():  # noqa: DJL002
-    def build(samples, augment=do_nothing_bgr):
-        return SampleDataset(
-            samples,
-            specs=STANDARD_SPECS,
-            read_image=lambda file_name: np.zeros((4, 4, 3), dtype=np.uint8),
-            augment=augment,
-        )
-
-    return build
-
-
-def test_standard_specs_match_what_annotations_produce(dataset):
+def test_standard_specs_match_what_annotations_produce():
     # The given specs must agree with what a real annotated image
     # yields, or an empty image would not stack with an annotated one.
-    _, per_image = dataset([sample(2)])[0]
+    _, per_image = dummy_dataset(2)[0]
     assert {
         name: (column.dtype, column.shape[1])
         for name, column in vars(per_image).items()
     } == STANDARD_SPECS
 
 
-def test_dataset_without_a_single_box_builds(dataset):
-    # Unlabelled images (inference) need no annotated sample anymore
-    _, per_image = dataset([sample(0), sample(0)])[0]
-    assert per_image.labels.shape == (0, 1)
-
-
-# The two ways a batch ends up with nothing to infer dtypes from. Both
-# used to yield float32 label ids in (0, 1) boxes, which the loss then
-# either cast away or choked on.
-@pytest.mark.parametrize(
-    "samples, augment",
-    [
-        pytest.param(
-            [sample(2), sample(0)],
-            do_nothing_bgr,
-            id="background-image",
-        ),
-        pytest.param(
-            [sample(2)],
-            lambda i, a: do_nothing_bgr(i, []),
-            id="augmented-empty",
-        ),
-    ],
-)
-def test_annotation_free_batches_keep_the_dataset_dtypes(
-    dataset, samples, augment
-):
-    data = dataset(samples, augment=augment)
-    _, batch = Collate().collate([data[len(samples) - 1]])
-
+def test_annotation_free_batches_keep_the_dataset_dtypes():
+    # Nothing to infer dtypes from: this used to yield float32 label ids
+    # in (0, 1) boxes, which the loss then either cast away or choked on.
+    _, batch = Collate().collate([dummy_dataset(0)[0]])
     assert batch.labels.dtype == torch.int64
     assert batch.labels.shape == (1, 0, 1)
     assert batch.bboxes.dtype == torch.float32

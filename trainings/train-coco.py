@@ -58,7 +58,7 @@ from skorch.callbacks import (
 )
 from torchvision.transforms import v2
 
-from modelinhos.augment import compose, encode_image
+from modelinhos.augment.default import encode_image
 from modelinhos.augment.torchvision import augment
 from modelinhos.coco import load_samples
 from modelinhos.detector import build_detector
@@ -142,8 +142,15 @@ def main(
         f_params="params.pt",
     )
 
-    # Shared by both pipelines: train and val must see the same pixels
-    encode = encode_image(grayscale_image_encoder(resolution))
+    # Shared by both pipelines: train and val must see the same pixels.
+    # The resize is its own stage with min_visibility=0: it shrinks every
+    # box's pixel area, which the train threshold would take for cropping.
+    encode = v2.Compose(
+        [
+            augment([v2.Resize(resolution)], min_visibility=0.0),
+            encode_image(grayscale_image_encoder(resolution)),
+        ]
+    )
     detector = build_detector(
         resolution,
         lencoder=lencoder,
@@ -154,19 +161,21 @@ def main(
         ),
         arch=replace(
             config["arch"],
-            train_augment=lambda _: compose(
-                augment(
-                    [
-                        v2.RandomPhotometricDistort(p=0.5),
-                        v2.RandomZoomOut(
-                            fill=114, side_range=(1.0, 2.0), p=0.5
-                        ),
-                        v2.RandomIoUCrop(),
-                        v2.RandomHorizontalFlip(p=0.5),
-                    ],
-                    min_visibility=0.3,
-                ),
-                encode,
+            train_augment=lambda _: v2.Compose(
+                [
+                    augment(
+                        [
+                            v2.RandomPhotometricDistort(p=0.5),
+                            v2.RandomZoomOut(
+                                fill=114, side_range=(1.0, 2.0), p=0.5
+                            ),
+                            v2.RandomIoUCrop(),
+                            v2.RandomHorizontalFlip(p=0.5),
+                        ],
+                        min_visibility=0.3,
+                    ),
+                    encode,
+                ]
             ),
             valid_augment=lambda _: encode,
         ),

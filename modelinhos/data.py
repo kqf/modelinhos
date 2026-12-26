@@ -5,7 +5,7 @@ import numpy as np
 import torch
 from dadinhos.samples import Sample
 
-from modelinhos.augment import Augmentation, do_nothing_bgr
+from modelinhos.augment.default import Augmentation
 from modelinhos.containers import anno2tensors
 from modelinhos.tasks.standard import PerImage, Specs, TrainAnnotation
 
@@ -22,8 +22,8 @@ class SampleDataset(torch.utils.data.Dataset):
         self,
         samples: list[Sample[TrainAnnotation]],
         specs: Specs,
+        augment: Augmentation,
         read_image: Callable[[str], np.ndarray] = opencv_read,
-        augment: Augmentation = do_nothing_bgr,
     ):
         self.samples = samples
         self.specs = specs

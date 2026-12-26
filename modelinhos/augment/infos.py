@@ -10,7 +10,7 @@ import numpy as np
 import torch
 from dadinhos.samples import Annotation, Sample
 
-from modelinhos.augment import Augmentation
+from modelinhos.augment.default import Augmentation
 from modelinhos.data import opencv_read
 from modelinhos.preprocess.labels import LabelEncoder
 
