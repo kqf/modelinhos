@@ -49,8 +49,6 @@ def grayscale_image_encoder(resolution: tuple[int, int]):
     # H, W = resolution ~
     return T.Compose(
         [
-            # This is an example of the resiz
-            # T.Lambda(lambda frame: cv2.resize(frame, (W, H))), ~
             T.Lambda(
                 lambda frame: cv2.cvtColor(
                     frame,
