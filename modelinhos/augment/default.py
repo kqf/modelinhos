@@ -27,20 +27,6 @@ class Augmentation(Protocol):
     ) -> tuple[np.ndarray, list[TrainAnnotation]]: ...
 
 
-def compose(*stages: Augmentation) -> Augmentation:
-    """Chain augmentations left to right into one."""
-
-    def f(
-        image: np.ndarray,
-        annotations: list[TrainAnnotation],
-    ) -> tuple[np.ndarray, list[TrainAnnotation]]:
-        for stage in stages:
-            image, annotations = stage(image, annotations)
-        return image, annotations
-
-    return f
-
-
 def encode_image(
     encoder: Callable[[np.ndarray], torch.Tensor],
 ) -> Augmentation:
