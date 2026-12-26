@@ -3,7 +3,7 @@ import pytest
 import torch
 from dadinhos.samples import Sample
 
-from modelinhos.augment import do_nothing_bgr
+from modelinhos.augment.default import do_nothing_bgr
 from modelinhos.containers import Collate
 from modelinhos.data import SampleDataset
 from modelinhos.tasks.standard import STANDARD_SPECS, TrainAnnotation

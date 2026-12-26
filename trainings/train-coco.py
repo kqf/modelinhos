@@ -58,7 +58,7 @@ from skorch.callbacks import (
 )
 from torchvision.transforms import v2
 
-from modelinhos.augment import compose, encode_image
+from modelinhos.augment.default import compose, encode_image
 from modelinhos.augment.torchvision import augment
 from modelinhos.coco import load_samples
 from modelinhos.detector import build_detector

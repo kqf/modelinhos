@@ -7,7 +7,7 @@ import torch
 from dadinhos.samples import Annotation, Sample
 from torchvision.models import WeightsEnum
 
-from modelinhos.augment import (
+from modelinhos.augment.default import (
     Augmentation,
     do_nothing_bgr,
     no_augment,

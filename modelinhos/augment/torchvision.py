@@ -18,7 +18,7 @@ except ImportError as e:
         "(transforms.v2 and tv_tensors)"
     ) from e
 
-from modelinhos.augment import Augmentation
+from modelinhos.augment.default import Augmentation
 from modelinhos.tasks.standard import TrainAnnotation
 
 

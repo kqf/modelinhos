@@ -5,7 +5,7 @@ import numpy as np
 import torch
 from dadinhos.samples import Sample
 
-from modelinhos.augment import Augmentation, do_nothing_bgr
+from modelinhos.augment.default import Augmentation, do_nothing_bgr
 from modelinhos.containers import anno2tensors
 from modelinhos.tasks.standard import PerImage, Specs, TrainAnnotation
 
