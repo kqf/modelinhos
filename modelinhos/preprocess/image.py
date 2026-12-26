@@ -39,13 +39,6 @@ def rgb_normalized_image_encoder(normalize=normalize):
 
 
 def grayscale_image_encoder(resolution: tuple[int, int]):
-    """Grayscale without normalization: raw (0, 255) intensities go
-    straight into the network, whose first BatchNorm learns the input
-    statistics itself. Gray is replicated to 3 channels so RGB backbones
-    (and their pretrained weights) fit unchanged. Also resizes to
-    `resolution` (height, width) -- boxes are relative everywhere, so
-    only pixels move and datasets of mixed image sizes (COCO) batch
-    cleanly."""
     # H, W = resolution ~
     return T.Compose(
         [
