@@ -16,9 +16,6 @@ from typing import Protocol
 import numpy as np
 import torch
 
-from modelinhos.preprocess.image import (
-    rgb_normalized_image_encoder,
-)
 from modelinhos.tasks.standard import TrainAnnotation
 
 
@@ -47,9 +44,11 @@ def compose(*stages: Augmentation) -> Augmentation:
 def encode_image(
     encoder: Callable[[np.ndarray], torch.Tensor],
 ) -> Augmentation:
-    """Adapt an image encoder (see preprocess.image) into an
-    Augmentation: pixels are encoded, annotations pass through. Goes last
-    in the pipeline."""
+    """
+    Encode image as an Augmentation:
+        - pixels are encoded, annotations pass through.
+        - Goes last in the pipeline.
+    """
 
     def f(
         image: np.ndarray,
@@ -58,11 +57,3 @@ def encode_image(
         return encoder(image).numpy(), annotations
 
     return f
-
-
-do_nothing_bgr = encode_image(rgb_normalized_image_encoder())
-
-
-def no_augment(resolution: tuple[int, int]) -> Augmentation:
-    """The DetectionRecipe default: augment nothing."""
-    return do_nothing_bgr
