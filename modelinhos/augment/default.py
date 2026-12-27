@@ -6,15 +6,14 @@ The contract:
     HWC BGR uint8 image
     relative-coordinate TrainAnnotations in, same out
     augmentations compose,
-    default processing is the also an augmentation step
+    the last step encodes the pixels for the model: CHW float32
     any stage can be reviewed by inverse transform the TrainAnnotations
 """
 
-from collections.abc import Callable
 from typing import Protocol
 
+import cv2
 import numpy as np
-import torch
 
 from modelinhos.tasks.standard import TrainAnnotation
 
@@ -27,19 +26,36 @@ class Augmentation(Protocol):
     ) -> tuple[np.ndarray, list[TrainAnnotation]]: ...
 
 
-def encode_image(
-    encoder: Callable[[np.ndarray], torch.Tensor],
-) -> Augmentation:
-    """
-    Encode image as an Augmentation:
-        - pixels are encoded, annotations pass through.
-        - Goes last in the pipeline.
-    """
+def to_rgb(
+    frame: np.ndarray,
+    mean: tuple[float, float, float] = (0.485, 0.456, 0.406),
+    std: tuple[float, float, float] = (0.229, 0.224, 0.225),
+) -> np.ndarray:
+    """HWC BGR uint8 -> normalized CHW RGB float32."""
+    rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB).astype(np.float32) / 255.0
+    rgb -= np.array(mean, dtype=np.float32)
+    rgb /= np.array(std, dtype=np.float32)
+    return np.ascontiguousarray(rgb.transpose(2, 0, 1))
 
-    def f(
-        image: np.ndarray,
-        annotations: list[TrainAnnotation],
-    ) -> tuple[np.ndarray, list[TrainAnnotation]]:
-        return encoder(image).numpy(), annotations
 
-    return f
+def to_gray(frame: np.ndarray) -> np.ndarray:
+    """HWC BGR uint8 -> CHW float32: raw intensities, repeated 3 times."""
+    gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY).astype(np.float32)
+    return np.stack([gray] * 3)
+
+
+def imagenet_rgb(
+    image: np.ndarray,
+    annotations: list[TrainAnnotation],
+) -> tuple[np.ndarray, list[TrainAnnotation]]:
+    """Augment nothing, normalize with the ImageNet statistics."""
+    return to_rgb(image), annotations
+
+
+def centered_rgb(
+    image: np.ndarray,
+    annotations: list[TrainAnnotation],
+) -> tuple[np.ndarray, list[TrainAnnotation]]:
+    """Augment nothing, scale pixels to [-1, 1]: SSDLite and BlazeFace."""
+    half = (0.5, 0.5, 0.5)
+    return to_rgb(image, mean=half, std=half), annotations
