@@ -17,7 +17,7 @@ from torchvision.models.detection.ssdlite import (
 )
 from torchvision.models.feature_extraction import create_feature_extractor
 
-from modelinhos.augment.default import centered_rgb
+from modelinhos.augment.default import no_centered_augment
 from modelinhos.detector import (
     DetectionRecipe,
     ReferencedDetectionRecipe,
@@ -330,8 +330,8 @@ SSDLARGE = DetectionRecipe(
     build_model=build_retina_ssdlite,
     anchors=retina_anchors,
     loss=build_ssd_loss,
-    train_augment=centered_rgb,
-    valid_augment=centered_rgb,
+    train_augment=no_centered_augment,
+    valid_augment=no_centered_augment,
     pretraining=SSDLite320_MobileNet_V3_Large_Weights.COCO_V1,
     diff=("head.",),
 )
@@ -341,8 +341,8 @@ SSDLITE = DetectionRecipe(
     build_model=build_ssdlite,
     anchors=ssdlite_anchors,
     loss=build_ssd_loss,
-    train_augment=centered_rgb,
-    valid_augment=centered_rgb,
+    train_augment=no_centered_augment,
+    valid_augment=no_centered_augment,
     pretraining=SSDLite320_MobileNet_V3_Large_Weights.COCO_V1,
     diff=("head.",),
 )
@@ -355,8 +355,8 @@ TORCHVISION_SSDLITE = ReferencedDetectionRecipe(
     build_model=build_torchvision_ssdlite,
     anchors=torchvision_ssdlite_anchors,
     loss=build_ssd_loss,
-    train_augment=centered_rgb,
-    valid_augment=centered_rgb,
+    train_augment=no_centered_augment,
+    valid_augment=no_centered_augment,
     pretraining=SSDLite320_MobileNet_V3_Large_Weights.COCO_V1,
     reference=torchvision_reference(ssdlite320_mobilenet_v3_large),
 )

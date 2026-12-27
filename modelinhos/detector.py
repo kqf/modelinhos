@@ -10,6 +10,7 @@ from torchvision.models import WeightsEnum
 from modelinhos.augment.default import (
     Augmentation,
     imagenet_rgb,
+    no_augment,
     to_rgb,
 )
 from modelinhos.containers import Collate, to_preds
@@ -149,13 +150,12 @@ class DetectionRecipe:
     # the bound matcher, which analysis (modelinhos.infos) reuses -- the
     # recipe is the single owner of the matching configuration.
     loss: Callable[..., DetectionLoss]
-    # (image, annotations) -> (image, annotations), ending with the
-    # pixels encoded for the model. train_augment is applied to the
-    # training dataset only, valid_augment to validation and inference,
-    # so the two must encode pixels the same way. Neither augments by
-    # default.
-    train_augment: Augmentation = imagenet_rgb
-    valid_augment: Augmentation = imagenet_rgb
+    # (resolution) -> Augmentation, ending with the pixels encoded for
+    # the model. train_augment is applied to the training dataset only,
+    # valid_augment to validation and inference, so the two must encode
+    # pixels the same way. Neither augments (or resizes) by default.
+    train_augment: Callable[[tuple[int, int]], Augmentation] = no_augment
+    valid_augment: Callable[[tuple[int, int]], Augmentation] = no_augment
     # State-dict prefixes where build_model departs from the pretraining
     # checkpoint's layout (new or reshaped modules): the parameters
     # warm_start is expected to leave fresh. Empty when the model
