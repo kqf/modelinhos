@@ -173,8 +173,8 @@ def main(
         ),
         arch=replace(
             config["arch"],
-            train_augment=train_augment,
-            valid_augment=valid_augment,
+            train_augment=lambda _: train_augment,
+            valid_augment=lambda _: valid_augment,
         ),
         engine=skorch_engine(
             max_epochs=max_epochs,

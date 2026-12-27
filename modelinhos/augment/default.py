@@ -59,3 +59,13 @@ def centered_rgb(
     """Augment nothing, scale pixels to [-1, 1]: SSDLite and BlazeFace."""
     half = (0.5, 0.5, 0.5)
     return to_rgb(image, mean=half, std=half), annotations
+
+
+def no_augment(resolution: tuple[int, int]) -> Augmentation:
+    """Recipe default: imagenet_rgb at any resolution, no resizing."""
+    return imagenet_rgb
+
+
+def no_centered_augment(resolution: tuple[int, int]) -> Augmentation:
+    """centered_rgb at any resolution, no resizing."""
+    return centered_rgb
