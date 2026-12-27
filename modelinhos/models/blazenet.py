@@ -14,7 +14,7 @@ from torchvision.models._api import Weights, WeightsEnum
 from torchvision.ops import box_iou
 from torchvision.transforms._presets import ObjectDetection
 
-from modelinhos.augment.default import Augmentation, encode_image
+from modelinhos.augment.default import centered_rgb
 from modelinhos.detector import DetectionRecipe, ReferencedDetectionRecipe
 from modelinhos.loss.loss import DetectionLoss
 from modelinhos.loss.matching import match_all_negatives
@@ -26,10 +26,6 @@ from modelinhos.loss.subloss import (
 )
 from modelinhos.models.anchors import retina_anchors
 from modelinhos.models.ssdlite import build_ssd_loss
-from modelinhos.preprocess.image import (
-    normalize,
-    rgb_normalized_image_encoder,
-)
 
 
 class BlazeBlock(nn.Module):
@@ -371,20 +367,6 @@ def blaze_back_anchors(resolution: tuple[int, int]) -> torch.Tensor:
     """Anchors for the back-camera model: same layout, but the first conv
     downsamples by 4, so both feature maps sit at double the stride."""
     return blaze_anchors(resolution, steps=(16, 32))
-
-
-# Blaze preprocessing is x / 127.5 - 1; after the pipeline's /255 that is
-# exactly mean/std of 0.5 -- same convention as ssd_normalize.
-blaze_normalize = partial(
-    normalize,
-    image_mean=(0.5, 0.5, 0.5),
-    image_std=(0.5, 0.5, 0.5),
-)
-
-
-def no_blaze_augment(resolution: tuple[int, int]) -> Augmentation:
-    """Augment nothing, only encode with blaze_normalize."""
-    return encode_image(rgb_normalized_image_encoder(blaze_normalize))
 
 
 def build_blazeface(flavor: Callable[[], BlazeNet]):
@@ -898,8 +880,8 @@ BLAZEFACE_F = ReferencedDetectionRecipe(
     build_model=build_blazeface(BlazeNetFront),
     anchors=blaze_anchors,
     loss=build_blaze_loss,
-    train_augment=no_blaze_augment,
-    valid_augment=no_blaze_augment,
+    train_augment=centered_rgb,
+    valid_augment=centered_rgb,
     pretraining=BlazeNet_Weights.FRONT_V1,
     reference=blaze_reference,
 )
@@ -910,8 +892,8 @@ BLAZEFACE_B = ReferencedDetectionRecipe(
     build_model=build_blazeface(BlazeNetBack),
     anchors=blaze_back_anchors,
     loss=partial(build_blaze_loss, scale=256.0),
-    train_augment=no_blaze_augment,
-    valid_augment=no_blaze_augment,
+    train_augment=centered_rgb,
+    valid_augment=centered_rgb,
     pretraining=BlazeNet_Weights.BACK_V1,
     reference=blaze_reference,
 )
@@ -924,8 +906,8 @@ RETINANET_F = DetectionRecipe(
     build_model=build_blaze_retina(BlazePureFront),
     anchors=retina_anchors,
     loss=build_ssd_loss,
-    train_augment=no_blaze_augment,
-    valid_augment=no_blaze_augment,
+    train_augment=centered_rgb,
+    valid_augment=centered_rgb,
     pretraining=BlazeNet_Weights.FRONT_V1,
     # BlazeFace-front stops at stride 16: the stride-32 stage has
     # no counterpart in the checkpoint
@@ -936,8 +918,8 @@ RETINANET_B = DetectionRecipe(
     build_model=build_blaze_retina(BlazePureBack),
     anchors=retina_anchors,
     loss=build_ssd_loss,
-    train_augment=no_blaze_augment,
-    valid_augment=no_blaze_augment,
+    train_augment=centered_rgb,
+    valid_augment=centered_rgb,
     pretraining=BlazeNet_Weights.BACK_V1,
     diff=("classifiers.", "regressors."),
 )

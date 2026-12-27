@@ -9,14 +9,14 @@ from torchvision.models import WeightsEnum
 
 from modelinhos.augment.default import (
     Augmentation,
-    encode_image,
+    imagenet_rgb,
+    to_rgb,
 )
 from modelinhos.containers import Collate, to_preds
 from modelinhos.data import SampleDataset
 from modelinhos.engine import Engine
 from modelinhos.loss.loss import DetectionLoss
 from modelinhos.models.load import Weights, from_scratch
-from modelinhos.preprocess.image import rgb_normalized_image_encoder
 from modelinhos.preprocess.labels import DoNothingEncoder, SampleEncoder
 from modelinhos.tasks.standard import (
     STANDARD_SPECS,
@@ -43,13 +43,6 @@ class DetectionModel(torch.nn.Module):
         torch.save(self.model.state_dict(), path)
 
 
-do_nothing_rgb = encode_image(rgb_normalized_image_encoder())
-
-
-def no_augment(resolution: tuple[int, int]) -> Augmentation:
-    return do_nothing_rgb
-
-
 class Detector:
     """The stable public API: samples in, samples out, regardless of
     which model family or training engine sits behind it. Converts
@@ -61,8 +54,8 @@ class Detector:
         self,
         engine: Engine,
         label_encoder: SampleEncoder | None = None,
-        train_augment: Augmentation = do_nothing_rgb,
-        valid_augment: Augmentation = do_nothing_rgb,
+        train_augment: Augmentation = imagenet_rgb,
+        valid_augment: Augmentation = imagenet_rgb,
         specs: Specs = STANDARD_SPECS,
     ):
         self._engine = engine
@@ -156,13 +149,13 @@ class DetectionRecipe:
     # the bound matcher, which analysis (modelinhos.infos) reuses -- the
     # recipe is the single owner of the matching configuration.
     loss: Callable[..., DetectionLoss]
-    # (resolution) -> Augmentation, whose last stage encodes the image
-    # for the model (augment.encode_image). train_augment is applied to
-    # the training dataset only, valid_augment to validation and
-    # inference, so the two must end in the same image encoder. Neither
-    # augments by default.
-    train_augment: Callable[[tuple[int, int]], Augmentation] = no_augment
-    valid_augment: Callable[[tuple[int, int]], Augmentation] = no_augment
+    # (image, annotations) -> (image, annotations), ending with the
+    # pixels encoded for the model. train_augment is applied to the
+    # training dataset only, valid_augment to validation and inference,
+    # so the two must encode pixels the same way. Neither augments by
+    # default.
+    train_augment: Augmentation = imagenet_rgb
+    valid_augment: Augmentation = imagenet_rgb
     # State-dict prefixes where build_model departs from the pretraining
     # checkpoint's layout (new or reshaped modules): the parameters
     # warm_start is expected to leave fresh. Empty when the model
@@ -192,8 +185,8 @@ class DetectionRecipe:
             model=DetectionModel(model),
             loss=loss,
             collate=Collate(),
-            train_augment=self.train_augment(resolution),
-            valid_augment=self.valid_augment(resolution),
+            train_augment=self.train_augment,
+            valid_augment=self.valid_augment,
         )
 
 
@@ -246,7 +239,10 @@ def torchvision_reference(build_model: Callable) -> Callable:
     are normalized by each frame's size on the way out, so reference
     predictions are relative like everything else. Used as
     DetectionRecipe.reference for parity tests."""
-    encode = rgb_normalized_image_encoder(lambda x: x)
+
+    def encode(frame: np.ndarray) -> torch.Tensor:
+        # RGB in [0, 1]: the model applies its own mean/std
+        return torch.from_numpy(to_rgb(frame, mean=(0, 0, 0), std=(1, 1, 1)))
 
     def predict(
         weights,

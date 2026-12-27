@@ -58,7 +58,7 @@ from skorch.callbacks import (
 )
 from torchvision.transforms import v2
 
-from modelinhos.augment.default import encode_image
+from modelinhos.augment.default import to_gray
 from modelinhos.augment.torchvision import augment
 from modelinhos.coco import load_samples
 from modelinhos.detector import build_detector
@@ -67,7 +67,6 @@ from modelinhos.evaluation import mean_average_precision
 from modelinhos.models.load import warm_start
 from modelinhos.models.retinanet import RETINANET
 from modelinhos.models.ssdlite import SSDLARGE
-from modelinhos.preprocess.image import grayscale_image_encoder
 from modelinhos.preprocess.labels import LabelEncoder
 
 CONFIGS: dict[str, dict[str, Any]] = {
@@ -142,15 +141,28 @@ def main(
         f_params="params.pt",
     )
 
-    # Shared by both pipelines: train and val must see the same pixels.
     # The resize is its own stage with min_visibility=0: it shrinks every
     # box's pixel area, which the train threshold would take for cropping.
-    encode = v2.Compose(
+    resize = augment([v2.Resize(resolution)], min_visibility=0.0)
+    distort = augment(
         [
-            augment([v2.Resize(resolution)], min_visibility=0.0),
-            encode_image(grayscale_image_encoder(resolution)),
-        ]
+            v2.RandomPhotometricDistort(p=0.5),
+            v2.RandomZoomOut(fill=114, side_range=(1.0, 2.0), p=0.5),
+            v2.RandomIoUCrop(),
+            v2.RandomHorizontalFlip(p=0.5),
+        ],
+        min_visibility=0.3,
     )
+
+    def valid_augment(image, annotations):
+        image, annotations = resize(image, annotations)
+        return to_gray(image), annotations
+
+    # Ends in valid_augment: train and val must see the same pixels.
+    def train_augment(image, annotations):
+        image, annotations = distort(image, annotations)
+        return valid_augment(image, annotations)
+
     detector = build_detector(
         resolution,
         lencoder=lencoder,
@@ -161,23 +173,8 @@ def main(
         ),
         arch=replace(
             config["arch"],
-            train_augment=lambda _: v2.Compose(
-                [
-                    augment(
-                        [
-                            v2.RandomPhotometricDistort(p=0.5),
-                            v2.RandomZoomOut(
-                                fill=114, side_range=(1.0, 2.0), p=0.5
-                            ),
-                            v2.RandomIoUCrop(),
-                            v2.RandomHorizontalFlip(p=0.5),
-                        ],
-                        min_visibility=0.3,
-                    ),
-                    encode,
-                ]
-            ),
-            valid_augment=lambda _: encode,
+            train_augment=train_augment,
+            valid_augment=valid_augment,
         ),
         engine=skorch_engine(
             max_epochs=max_epochs,

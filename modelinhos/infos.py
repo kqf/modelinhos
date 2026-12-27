@@ -112,7 +112,7 @@ def matchability(
             lencoder.transform(samples),
             specs=STANDARD_SPECS,
             read_image=lambda file_name: frame,
-            augment=recipe.valid_augment(resolution),
+            augment=recipe.valid_augment,
         ),
         batch_size=1,
         collate_fn=Collate().collate,
