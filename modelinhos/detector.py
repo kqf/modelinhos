@@ -43,6 +43,13 @@ class DetectionModel(torch.nn.Module):
         torch.save(self.model.state_dict(), path)
 
 
+do_nothing_rgb = encode_image(rgb_normalized_image_encoder())
+
+
+def no_augment(resolution: tuple[int, int]) -> Augmentation:
+    return do_nothing_rgb
+
+
 class Detector:
     """The stable public API: samples in, samples out, regardless of
     which model family or training engine sits behind it. Converts
