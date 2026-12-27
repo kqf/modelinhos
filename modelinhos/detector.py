@@ -185,8 +185,8 @@ class DetectionRecipe:
             model=DetectionModel(model),
             loss=loss,
             collate=Collate(),
-            train_augment=self.train_augment(resolution),
-            valid_augment=self.valid_augment(resolution),
+            train_augment=self.train_augment,
+            valid_augment=self.valid_augment,
         )
 
 
