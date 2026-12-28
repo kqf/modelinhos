@@ -18,11 +18,6 @@ from torchvision.models.detection.ssdlite import (
 from torchvision.models.feature_extraction import create_feature_extractor
 
 from modelinhos.augment.default import no_centered_augment
-from modelinhos.detector import (
-    DetectionRecipe,
-    ReferencedDetectionRecipe,
-    torchvision_reference,
-)
 from modelinhos.loss.loss import DetectionLoss
 from modelinhos.loss.matching import match
 from modelinhos.loss.subloss import (
@@ -33,6 +28,11 @@ from modelinhos.loss.subloss import (
 )
 from modelinhos.models.anchors import anchors, retina_anchors
 from modelinhos.preprocess.boxes import decode_boxes, encode_boxes
+from modelinhos.recipe import (
+    DetectionRecipe,
+    ReferencedDetectionRecipe,
+    torchvision_reference,
+)
 
 
 class SSDPureHead(torch.nn.Module):

@@ -1,6 +1,5 @@
 import pytest
 
-from modelinhos.detector import DetectionRecipe
 from modelinhos.models.blazenet import (
     BLAZEFACE_B,
     BLAZEFACE_F,
@@ -15,6 +14,7 @@ from modelinhos.models.ssdlite import (
     SSDLITE,
     TORCHVISION_SSDLITE,
 )
+from modelinhos.recipe import DetectionRecipe
 
 
 def build(arch: DetectionRecipe):

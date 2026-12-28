@@ -11,11 +11,6 @@ from torchvision.models.detection.fcos import (
 from torchvision.models.detection.retinanet import LastLevelP6P7
 from torchvision.ops import generalized_box_iou_loss
 
-from modelinhos.detector import (
-    DetectionRecipe,
-    ReferencedDetectionRecipe,
-    torchvision_reference,
-)
 from modelinhos.loss.loss import DetectionLoss
 from modelinhos.loss.matching import match_all_negatives
 from modelinhos.loss.subloss import (
@@ -30,6 +25,11 @@ from modelinhos.models.retinanet import (
     sigmoid_focal,
 )
 from modelinhos.preprocess.boxes import decode_boxes, encode_boxes
+from modelinhos.recipe import (
+    DetectionRecipe,
+    ReferencedDetectionRecipe,
+    torchvision_reference,
+)
 
 
 class SignedFCOSRegressionHead(FCOSRegressionHead):

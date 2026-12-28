@@ -167,7 +167,7 @@ R0 -- breaks in real use (fit -> predict -> checkpoint path first):
 R1 -- architectural flaws:
 
 - [ ] The loss owns decode and the score threshold: `th` is baked in
-      at build time (detector.py:131), so changing the operating
+      at build time (DetectionRecipe.bake), so changing the operating
       threshold means rebuilding the detector, while the README
       workflow is "evaluate, then pick thresholds". The NMS IoU of 0.5
       is hard-coded in Collate() and unreachable from the recipe or
@@ -176,7 +176,7 @@ R1 -- architectural flaws:
       threshold is encoded as label = -1, and FCOS smuggles centerness
       through by concatenating it onto the class logits, which to_preds
       then duplicates into two slots.
-- [ ] detector.py is a hub (DetectionModel, Detector, Baked,
+- [x] detector.py is a hub (DetectionModel, Detector, Baked,
       DetectionRecipe, build_detector, torchvision_reference); every
       model and engine imports it. Give Baked and the recipe their own
       module.

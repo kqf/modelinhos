@@ -4,7 +4,7 @@ import matplotlib
 import pytest
 from dadinhos.samples import load_samples
 
-from modelinhos.detector import DetectionRecipe, build_detector
+from modelinhos.detector import build_detector
 from modelinhos.engine.simple import simple_engine
 from modelinhos.evaluation import (
     mean_average_precision,
@@ -17,6 +17,7 @@ from modelinhos.models.load import warm_start
 from modelinhos.models.retinanet import RETINANET, TORCHVISION_RETINANET
 from modelinhos.models.ssdlite import SSDLITE, TORCHVISION_SSDLITE
 from modelinhos.preprocess.labels import LabelEncoder
+from modelinhos.recipe import DetectionRecipe
 
 
 @pytest.mark.parametrize(
