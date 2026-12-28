@@ -24,8 +24,8 @@ except ImportError as e:
 from dadinhos.samples import Sample
 
 from modelinhos.containers import Collate
-from modelinhos.detector import Baked, DetectionModel
 from modelinhos.loss.loss import DetectionLoss
+from modelinhos.recipe import Baked, DetectionModel
 from modelinhos.tasks.standard import PerBatchEncoded, TrainAnnotation
 
 

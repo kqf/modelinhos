@@ -15,7 +15,6 @@ from torchvision.ops import box_iou
 from torchvision.transforms._presets import ObjectDetection
 
 from modelinhos.augment.default import no_centered_augment
-from modelinhos.detector import DetectionRecipe, ReferencedDetectionRecipe
 from modelinhos.loss.loss import DetectionLoss
 from modelinhos.loss.matching import match_all_negatives
 from modelinhos.loss.subloss import (
@@ -26,6 +25,7 @@ from modelinhos.loss.subloss import (
 )
 from modelinhos.models.anchors import retina_anchors
 from modelinhos.models.ssdlite import build_ssd_loss
+from modelinhos.recipe import DetectionRecipe, ReferencedDetectionRecipe
 
 
 class BlazeBlock(nn.Module):

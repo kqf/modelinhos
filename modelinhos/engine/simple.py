@@ -11,7 +11,7 @@ from pathlib import Path
 import torch
 import tqdm
 
-from modelinhos.detector import Baked, DetectionModel
+from modelinhos.recipe import Baked, DetectionModel
 
 DLBuilder = Callable[
     [torch.utils.data.Dataset, Callable],

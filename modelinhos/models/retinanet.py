@@ -14,11 +14,6 @@ from torchvision.models.detection.retinanet import (
 from torchvision.models.resnet import resnet50
 from torchvision.ops import sigmoid_focal_loss
 
-from modelinhos.detector import (
-    DetectionRecipe,
-    ReferencedDetectionRecipe,
-    torchvision_reference,
-)
 from modelinhos.loss.loss import DetectionLoss
 from modelinhos.loss.matching import match_all_negatives
 from modelinhos.loss.subloss import (
@@ -29,6 +24,11 @@ from modelinhos.loss.subloss import (
 )
 from modelinhos.models.anchors import retina_anchors, tvison_anchors
 from modelinhos.preprocess.boxes import decode_boxes, encode_boxes
+from modelinhos.recipe import (
+    DetectionRecipe,
+    ReferencedDetectionRecipe,
+    torchvision_reference,
+)
 
 
 class RetinaNetPureHead(torch.nn.Module):

@@ -19,12 +19,12 @@ except ImportError as e:
         "pip install modelinhos[lightning]"
     ) from e
 
-from modelinhos.detector import Baked, DetectionModel
 from modelinhos.engine.simple import (
     DLBuilder,
     default_dataloader_builder,
     default_optimizer_builder,
 )
+from modelinhos.recipe import Baked, DetectionModel
 
 
 class LitDetection(pl.LightningModule):
