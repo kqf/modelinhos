@@ -6,7 +6,7 @@ import torch
 from dadinhos.samples import Sample
 
 from modelinhos.augment.default import Augmentation, imagenet_rgb
-from modelinhos.data import SampleDataset
+from modelinhos.data import DetectionDataset
 from modelinhos.engine import Engine
 from modelinhos.models.load import Weights
 from modelinhos.preprocess.labels import DoNothingEncoder, SampleEncoder
@@ -41,7 +41,7 @@ class Detector:
         encoded = self.label_encoder.fit_transform(samples)
         # train_augment is a train-only concern: the validation dataset
         # below and transform() go through valid_augment instead.
-        dataset = SampleDataset(
+        dataset = DetectionDataset(
             encoded,
             self.specs,
             augment=self.train_augment,
@@ -50,7 +50,7 @@ class Detector:
         valid_dataset = None
         if valid_samples is not None:
             val_encoded = self.label_encoder.transform(valid_samples)
-            valid_dataset = SampleDataset(
+            valid_dataset = DetectionDataset(
                 val_encoded,
                 self.specs,
                 augment=self.valid_augment,
@@ -61,7 +61,7 @@ class Detector:
 
     def transform(self, samples: list[Sample]) -> list[Sample]:
         encoded = self.label_encoder.transform(samples)
-        dataset = SampleDataset(
+        dataset = DetectionDataset(
             encoded,
             self.specs,
             augment=self.valid_augment,
