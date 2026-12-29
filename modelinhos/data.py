@@ -17,7 +17,7 @@ def opencv_read(file_name: str) -> np.ndarray:
     return image
 
 
-class SampleDataset(torch.utils.data.Dataset):
+class DetectionDataset(torch.utils.data.Dataset):
     def __init__(
         self,
         samples: list[Sample[TrainAnnotation]],

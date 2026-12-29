@@ -3,16 +3,16 @@ import torch
 from dadinhos.samples import Sample
 
 from modelinhos.containers import Collate
-from modelinhos.data import SampleDataset
+from modelinhos.data import DetectionDataset
 from modelinhos.tasks.standard import STANDARD_SPECS, TrainAnnotation
 
 
-def dummy_dataset(*n_boxes: int) -> SampleDataset:
+def dummy_dataset(*n_boxes: int) -> DetectionDataset:
     """One blank image per argument, with that many boxes on it."""
     box = TrainAnnotation(
         bboxes=(0.2, 0.2, 0.7, 0.7), labels=(1,), scores=(1.0,)
     )
-    return SampleDataset(
+    return DetectionDataset(
         [Sample(file_name="fake.png", annotations=[box] * n) for n in n_boxes],
         specs=STANDARD_SPECS,
         augment=lambda image, annotations: (image, annotations),

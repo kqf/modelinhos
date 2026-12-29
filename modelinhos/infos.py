@@ -14,7 +14,7 @@ from torch.utils.data import DataLoader
 from torch.utils.flop_counter import FlopCounterMode
 
 from modelinhos.containers import Collate
-from modelinhos.data import SampleDataset
+from modelinhos.data import DetectionDataset
 from modelinhos.preprocess.labels import SampleEncoder
 from modelinhos.recipe import DetectionRecipe
 from modelinhos.tasks.standard import STANDARD_SPECS, PerBatchEncoded
@@ -108,7 +108,7 @@ def matchability(
     loss = recipe.loss(priors=priors, score_thresh=0.4)
     frame = np.zeros((H, W, 3), dtype=np.uint8)
     loader = DataLoader(
-        SampleDataset(
+        DetectionDataset(
             lencoder.transform(samples),
             specs=STANDARD_SPECS,
             read_image=lambda file_name: frame,
