@@ -1,5 +1,7 @@
+import json
 import logging
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Protocol, runtime_checkable
 
 from dadinhos.samples import Annotation, Sample
@@ -130,6 +132,16 @@ class LabelEncoder:
             )
             for sample in samples
         ]
+
+    def save(self, path: Path) -> None:
+        """Only l2i is written: i2l is rebuilt from it on load, and json
+        would turn its integer keys into strings."""
+        Path(path).parent.mkdir(parents=True, exist_ok=True)
+        Path(path).write_text(json.dumps(self.l2i, indent=2))
+
+    @classmethod
+    def load(cls, path: Path) -> "LabelEncoder":
+        return cls(l2i=json.loads(Path(path).read_text()))
 
 
 @dataclass
