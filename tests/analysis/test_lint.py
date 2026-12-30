@@ -11,7 +11,6 @@ from modelinhos.analysis.lint import (
     lint,
     rename,
 )
-from modelinhos.preprocess.labels import LabelEncoder
 
 
 @pytest.fixture
@@ -113,22 +112,20 @@ def test_lints(
 
 
 def test_renames(dataset: list[Sample]):
-    lencoder = LabelEncoder(
-        l2i={"__background__": 0, "person": 1, "other": 2},
-    )
+    l2i = {"__background__": 0, "person": 1, "other": 2}
 
     # A label outside the encoder's space fails loudly ...
     with pytest.raises(ValueError, match="car"):
-        rename(dataset, lencoder, new={})
+        rename(dataset, l2i, new={})
 
     # ... and before anything is touched: no annotation was renamed
-    assert [
+    labels = [
         annotation.label
         for sample in dataset
         for annotation in sample.annotations
-    ] == ["person", "person", "car", "person", "person", "person"]
-
-    renamed = rename(dataset, lencoder, new={"car": "other"})
+    ]
+    assert labels == ["person", "person", "car", "person", "person", "person"]
+    renamed = rename(dataset, l2i, new={"car": "other"})
 
     # In-place, same list: mapped labels change, the rest pass through
     assert renamed is dataset
