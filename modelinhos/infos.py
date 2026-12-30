@@ -14,7 +14,7 @@ from torch.utils.data import DataLoader
 from torch.utils.flop_counter import FlopCounterMode
 
 from modelinhos.containers import Collate
-from modelinhos.data import DetectionDataset
+from modelinhos.datasets import DetectionDataset
 from modelinhos.preprocess.labels import SampleEncoder
 from modelinhos.recipe import DetectionRecipe
 from modelinhos.tasks.standard import STANDARD_SPECS, PerBatchEncoded
