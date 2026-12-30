@@ -3,7 +3,7 @@ import torch
 from dadinhos.samples import Sample
 
 from modelinhos.containers import Collate
-from modelinhos.data import DetectionDataset
+from modelinhos.datasets import DetectionDataset
 from modelinhos.tasks.standard import STANDARD_SPECS, TrainAnnotation
 
 

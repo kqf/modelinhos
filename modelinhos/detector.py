@@ -6,7 +6,7 @@ import torch
 from dadinhos.samples import Sample
 
 from modelinhos.augment.default import Augmentation, imagenet_rgb
-from modelinhos.data import DetectionDataset
+from modelinhos.datasets import DetectionDataset
 from modelinhos.engine import Engine
 from modelinhos.models.load import Weights
 from modelinhos.preprocess.labels import DoNothingEncoder, SampleEncoder
