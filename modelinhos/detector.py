@@ -36,7 +36,9 @@ class Detector:
         self.specs = specs
 
     def fit(
-        self, samples: list[Sample], valid_samples: list[Sample] | None = None
+        self,
+        samples: list[Sample],
+        valid_samples: list[Sample] | None = None,
     ) -> "Detector":
         encoded = self.label_encoder.fit_transform(samples)
         # train_augment is a train-only concern: the validation dataset
