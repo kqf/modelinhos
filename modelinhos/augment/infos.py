@@ -14,6 +14,10 @@ from modelinhos.augment.default import Augmentation
 from modelinhos.datasets import opencv_read
 from modelinhos.preprocess.labels import LabelEncoder
 
+# TODO:
+# 1. Fix me ~> move to augmentation
+# 2. opencv_read  ~> should not be imported here, use DetectionDataset
+
 
 def materialize(
     samples: list[Sample[Annotation]],
