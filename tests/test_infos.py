@@ -1,7 +1,7 @@
 import pytest
 from dadinhos.samples import Annotation, Sample
 
-from modelinhos.augment.infos import materialize
+from modelinhos.datasets import materialize
 from modelinhos.infos import anchor_advice, matchability, summarize
 from modelinhos.models.blazenet import (
     BLAZEFACE_B,
