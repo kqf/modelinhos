@@ -1,4 +1,3 @@
-import numpy as np
 import pytest
 from dadinhos.samples import Annotation, Sample
 
@@ -114,7 +113,7 @@ def test_materialize(draws=2):
     ]
 
     def flip(image, annotations):
-        return image[:, ::-1], [
+        return image[:, ::-1].copy(), [
             TrainAnnotation(
                 bboxes=(
                     1 - annotation.bboxes[2],
@@ -132,11 +131,11 @@ def test_materialize(draws=2):
         samples,
         flip,
         draws=draws,
-        read_image=lambda file_name: np.zeros((4, 4, 3), dtype=np.uint8),
     )
 
     # A virtual split is draws re-rolls over the whole input
     assert len(virtual) == draws * len(samples)
+    assert [s.file_name for s in virtual] == ["a.png", "b.png"] * draws
     boxes = [a.bbox for s in virtual for a in s.annotations]
     assert boxes == [pytest.approx((0.6, 0.2, 0.9, 0.6))] * draws
     # Labels survive the encode/augment/decode round-trip as strings
