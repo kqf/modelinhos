@@ -482,11 +482,12 @@ def build_blaze_loss(
     sublosses = Sublosses(
         bboxes=WeightedLoss(
             loss=sum_normalized(partial(F.smooth_l1_loss, reduction="sum")),
-            enc_pred=lambda raw, _: raw[..., :4],
+            # contiguous: smooth_l1_loss on MPS rejects a strided slice
+            enc_pred=lambda raw, _: raw[..., :4].contiguous(),
             enc_true=partial(encode_blaze_boxes, scale=scale),
             dec_pred=partial(decode_blaze_boxes, priors=priors, scale=scale),
         ),
-        scores=WeightedLoss(loss=None, dec_pred=decode_scores),
+        scores=WeightedLoss(dec_pred=decode_scores),
         labels=WeightedLoss(
             loss=positive_normalized(face_bce),
             needs_negatives=True,
