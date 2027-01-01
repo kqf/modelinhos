@@ -1,3 +1,7 @@
+import pathlib
+
+import cv2
+import numpy as np
 import pytest
 from dadinhos.samples import Annotation, Sample
 
@@ -13,6 +17,28 @@ from modelinhos.models.retinanet import RETINANET, TORCHVISION_RETINANET
 from modelinhos.models.ssdlite import SSDLARGE, SSDLITE, TORCHVISION_SSDLITE
 from modelinhos.preprocess.labels import LabelEncoder
 from modelinhos.tasks.standard import TrainAnnotation
+
+
+@pytest.fixture
+def samples(tmp_path: pathlib.Path) -> list[Sample]:
+    files = [str(tmp_path / name) for name in ("a.png", "b.png")]
+    for file_name in files:
+        cv2.imwrite(file_name, np.zeros((4, 4, 3), dtype=np.uint8))
+
+    # ~111px scale at 640x480: inside every recipe's anchor bracket
+    person = (0.1, 0.4, 0.3, 0.6)
+    # ~2px scale: far below any anchor floor, matchable by nothing
+    tie = (0.5, 0.5, 0.503, 0.503)
+    return [
+        Sample(
+            file_name=files[0],
+            annotations=[
+                Annotation(bbox=person, label="person", score=float("nan")),
+                Annotation(bbox=tie, label="tie", score=float("nan")),
+            ],
+        ),
+        Sample(file_name=files[1], annotations=[]),
+    ]
 
 
 @pytest.mark.parametrize(
@@ -53,25 +79,7 @@ def test_summarize(recipe, resolution=(640, 480), n_classes=2):
         RETINANET_F,
     ],
 )
-def test_matchability(
-    recipe,
-    resolution=(640, 480),
-    # ~111px scale at 640x480: inside every recipe's anchor bracket
-    person=(0.4, 0.4, 0.6, 0.6),
-    # ~2px scale: far below any anchor floor, matchable by nothing
-    tie=(0.5, 0.5, 0.503, 0.503),
-):
-    samples = [
-        Sample(
-            file_name="a.png",
-            annotations=[
-                Annotation(bbox=person, label="person", score=float("nan")),
-                Annotation(bbox=tie, label="tie", score=float("nan")),
-            ],
-        ),
-        Sample(file_name="b.png", annotations=[]),
-    ]
-
+def test_matchability(samples, recipe, resolution=(640, 480)):
     matched = matchability(
         samples,
         recipe,
@@ -97,21 +105,7 @@ def test_matchability(
     assert (matched.negatives > 0).all()
 
 
-def test_materialize(draws=2):
-    samples = [
-        Sample(
-            file_name="a.png",
-            annotations=[
-                Annotation(
-                    bbox=(0.1, 0.2, 0.4, 0.6),
-                    label="person",
-                    score=float("nan"),
-                ),
-            ],
-        ),
-        Sample(file_name="b.png", annotations=[]),
-    ]
-
+def test_materialize(samples, draws=2):
     def flip(image, annotations):
         return image[:, ::-1].copy(), [
             TrainAnnotation(
@@ -135,8 +129,14 @@ def test_materialize(draws=2):
 
     # A virtual split is draws re-rolls over the whole input
     assert len(virtual) == draws * len(samples)
-    assert [s.file_name for s in virtual] == ["a.png", "b.png"] * draws
+    files = [s.file_name for s in samples]
+    assert [s.file_name for s in virtual] == files * draws
     boxes = [a.bbox for s in virtual for a in s.annotations]
-    assert boxes == [pytest.approx((0.6, 0.2, 0.9, 0.6))] * draws
+    flipped = [
+        pytest.approx((0.7, 0.4, 0.9, 0.6)),
+        pytest.approx((0.497, 0.5, 0.5, 0.503)),
+    ]
+    assert boxes == flipped * draws
     # Labels survive the encode/augment/decode round-trip as strings
-    assert {a.label for s in virtual for a in s.annotations} == {"person"}
+    labels = {a.label for s in virtual for a in s.annotations}
+    assert labels == {"person", "tie"}
