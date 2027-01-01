@@ -11,7 +11,7 @@ type AnyLoss = torch.nn.Module | CallableLoss
 
 
 def no_loss(y_pred: torch.Tensor, y_true: torch.Tensor) -> torch.Tensor:
-    return torch.Tensor(0)
+    return y_pred.new_zeros(())
 
 
 @dataclass
