@@ -10,9 +10,13 @@ type CallableLoss = Callable[[torch.Tensor, torch.Tensor], torch.Tensor]
 type AnyLoss = torch.nn.Module | CallableLoss
 
 
+def no_loss(y_pred: torch.Tensor, y_true: torch.Tensor) -> torch.Tensor:
+    return y_pred.new_zeros(())
+
+
 @dataclass
 class WeightedLoss:
-    loss: AnyLoss | None
+    loss: AnyLoss = no_loss
     weight: float = 1.0
     dec_pred: Callable = lambda x: x
     enc_pred: Callable = lambda x, _: x
@@ -29,9 +33,6 @@ class WeightedLoss:
     def __call__(self, y_pred, y_true, anchors):
         y_pred_encoded = self.enc_pred(y_pred, anchors)
         y_true_encoded = self.enc_true(y_true, anchors)
-        # TODO: Avoid using None
-        if self.loss is None:
-            return 0
         return self.weight * self.loss(y_pred_encoded, y_true_encoded)
 
 

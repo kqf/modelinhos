@@ -256,7 +256,6 @@ def build_ssd_loss(
         # scores are derived from the same logits as labels at decode
         # time, there is nothing to train here
         scores=WeightedLoss(
-            loss=None,
             dec_pred=decode_scores,
         ),
         labels=WeightedLoss(

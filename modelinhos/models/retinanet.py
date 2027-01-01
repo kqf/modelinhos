@@ -181,7 +181,7 @@ def build_ret_loss(
             enc_true=encode_boxes,
             dec_pred=partial(decode_boxes, priors=priors),
         ),
-        scores=WeightedLoss(loss=None, dec_pred=decode_scores),
+        scores=WeightedLoss(dec_pred=decode_scores),
         labels=WeightedLoss(
             loss=positive_normalized(sigmoid_focal(alpha, gamma)),
             needs_negatives=True,
