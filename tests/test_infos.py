@@ -25,16 +25,22 @@ def samples(tmp_path: pathlib.Path) -> list[Sample]:
     for file_name in files:
         cv2.imwrite(file_name, np.zeros((4, 4, 3), dtype=np.uint8))
 
-    # ~111px scale at 640x480: inside every recipe's anchor bracket
-    person = (0.1, 0.4, 0.3, 0.6)
-    # ~2px scale: far below any anchor floor, matchable by nothing
-    tie = (0.5, 0.5, 0.503, 0.503)
     return [
+        # ~111px scale at 640x480: inside every recipe's anchor bracket
         Sample(
             file_name=files[0],
             annotations=[
-                Annotation(bbox=person, label="person", score=float("nan")),
-                Annotation(bbox=tie, label="tie", score=float("nan")),
+                Annotation(
+                    bbox=(0.1, 0.4, 0.3, 0.6),
+                    label="person",
+                    score=float("nan"),
+                ),
+                # ~2px scale: far below any anchor floor, matchable by nothing
+                Annotation(
+                    bbox=(0.5, 0.5, 0.503, 0.503),
+                    label="tie",
+                    score=float("nan"),
+                ),
             ],
         ),
         Sample(file_name=files[1], annotations=[]),
