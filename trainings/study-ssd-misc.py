@@ -38,7 +38,7 @@ def main(
     samples = load_samples(annotations)
     samples = rename(
         samples,
-        lencoder,
+        lencoder.l2i,
         new={
             annotation.label: "other"
             for sample in samples
